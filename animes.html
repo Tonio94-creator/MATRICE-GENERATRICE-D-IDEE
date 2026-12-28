@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Matrice Animés VF</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #263349;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 1280px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .header-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    h1 { font-size: 1.3rem; display: flex; align-items: center; gap: 8px; }
+    .btn-home { text-decoration: none; background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 7px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; transition: 0.15s; }
+    .btn-home:hover { background: var(--card-hover); border-color: var(--primary); }
+    .status-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge-status { padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; background: #1e293b; border: 1px solid var(--border); }
+    .badge-online { background: rgba(16, 185, 129, 0.15); color: #34d399; border-color: rgba(16, 185, 129, 0.4); }
+    .badge-offline { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border-color: rgba(245, 158, 11, 0.4); }
+    button { cursor: pointer; border: none; border-radius: 8px; padding: 8px 14px; font-size: 0.85rem; font-weight: 600; transition: 0.15s; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-accent { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; }
+    .btn-accent:hover { filter: brightness(1.08); }
+    .btn-success { background: var(--success); color: #0f172a; }
+    .btn-ghost { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--card-hover); }
+    .config-panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 16px; display: none; }
+    .config-panel.open { display: block; }
+    .config-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    input, select { background: #0f172a; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.88rem; }
+    input:focus, select:focus { outline: none; border-color: var(--primary); }
+    .tabs-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 8px 14px; border-radius: 999px; }
+    .tab.active { background: var(--primary); color: white; border-color: var(--primary); font-weight: 700; }
+    .count-pill { background: rgba(255,255,255,0.2); padding: 1px 7px; border-radius: 999px; font-size: 0.78rem; margin-left: 4px; }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; transition: transform 0.12s; }
+    .card:hover { border-color: #475569; }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-title { font-size: 1.02rem; font-weight: 700; color: #fff; line-height: 1.3; }
+    .card-genre { font-size: 0.78rem; color: #93c5fd; margin-top: 2px; }
+    .verify-link { font-size: 0.75rem; color: #38bdf8; text-decoration: none; white-space: nowrap; background: rgba(56,189,248,0.1); padding: 4px 8px; border-radius: 6px; }
+    .platforms { display: flex; flex-wrap: wrap; gap: 5px; }
+    .plat-chip { font-size: 0.74rem; padding: 3px 8px; border-radius: 6px; background: #0f172a; color: var(--muted); border: 1px solid var(--border); cursor: pointer; }
+    .plat-chip.active { background: rgba(59, 130, 246, 0.25); color: #bfdbfe; border-color: #3b82f6; font-weight: 600; }
+    .similars-tag { font-size: 0.76rem; color: var(--muted); background: rgba(15,23,42,0.6); padding: 5px 8px; border-radius: 6px; }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid rgba(51,65,85,0.6); }
+    .stars { display: flex; gap: 3px; }
+    .star { font-size: 1.15rem; cursor: pointer; color: #475569; user-select: none; }
+    .star.filled { color: #fbbf24; }
+    .status-btns { display: flex; gap: 5px; }
+    .btn-stat { padding: 5px 9px; font-size: 0.76rem; border-radius: 6px; background: #0f172a; color: var(--muted); border: 1px solid var(--border); }
+    .btn-stat.active-todo { background: var(--primary); color: white; border-color: var(--primary); font-weight: 700; }
+    .btn-stat.active-done { background: var(--success); color: #0f172a; border-color: var(--success); font-weight: 700; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-bg.open { display: flex; }
+    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 10px; }
+    .toast { position: fixed; bottom: 18px; right: 18px; background: #1e293b; color: white; border: 1px solid var(--primary); padding: 10px 16px; border-radius: 10px; font-size: 0.85rem; z-index: 100; display: none; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-left">
+      <a href="index.html" class="btn-home">🏠 Accueil</a>
+      <h1>🎬 Animés VF</h1>
+    </div>
+    <div class="status-bar">
+      <span id="syncBadge" class="badge-status badge-offline">🟡 Chargement...</span>
+      <button class="btn-ghost" onclick="loadFromSheet()" title="Actualiser">🔄</button>
+      <button class="btn-ghost" onclick="toggleConfig()" title="Paramètres Google Sheets">⚙️</button>
+    </div>
+  </header>
+
+  <div id="configPanel" class="config-panel">
+    <div style="font-size:0.85rem; color:var(--muted);">URL de l'application Web Google Apps Script Animés (se terminant par <code>/exec</code>) :</div>
+    <div class="config-row">
+      <input type="text" id="scriptUrlInput" style="flex:1; min-width:240px;" placeholder="https://script.google.com/macros/s/.../exec" />
+      <button class="btn-primary" onclick="saveScriptUrl()">Connecter</button>
+    </div>
+  </div>
+
+  <div class="tabs-bar">
+    <div class="tabs">
+      <button id="tabTodo" class="tab active" onclick="switchTab('todo')">🎯 Propositions & À voir <span id="countTodo" class="count-pill">0</span></button>
+      <button id="tabDone" class="tab" onclick="switchTab('done')">✅ Déjà vu <span id="countDone" class="count-pill">0</span></button>
+      <button class="btn-ghost" onclick="openAddModal()">+ Ajouter un animé</button>
+    </div>
+    <div class="tabs">
+      <button id="btnDiscover" class="btn-accent" onclick="discoverMore()">✨ Relancer 20 similaires (selon notes)</button>
+      <button class="btn-success" onclick="exportCSV()">📥 CSV / Excel</button>
+    </div>
+  </div>
+
+  <div class="filters">
+    <input type="text" id="searchInput" placeholder="🔍 Rechercher un animé, un genre..." oninput="render()" />
+    <select id="platformFilter" onchange="render()">
+      <option value="">📺 Toutes les plateformes</option>
+      <option value="Crunchyroll">Crunchyroll</option>
+      <option value="ADN">ADN</option>
+      <option value="Netflix">Netflix</option>
+      <option value="Prime Video">Prime Video</option>
+      <option value="Disney+">Disney+</option>
+      <option value="Pluto TV">Pluto TV / M6+</option>
+      <option value="À vérifier">À vérifier (VF)</option>
+    </select>
+    <select id="genreFilter" onchange="render()">
+      <option value="">🏷️ Tous les genres</option>
+    </select>
+    <select id="sortFilter" onchange="render()">
+      <option value="relevance">⭐ Tri : Pertinence & Notes</option>
+      <option value="note_desc">Note (5 → 0)</option>
+      <option value="title_asc">Titre (A → Z)</option>
+      <option value="recent">Derniers ajoutés</option>
+    </select>
+  </div>
+
+  <div id="cardsGrid" class="grid"></div>
+
+  <div id="addModal" class="modal-bg">
+    <div class="modal">
+      <h3>➕ Ajouter un animé en VF</h3>
+      <input type="text" id="newTitre" placeholder="Titre de l'animé (ex: Frieren)" />
+      <input type="text" id="newGenre" placeholder="Genre (ex: Action, Shōnen)" />
+      <input type="text" id="newPlats" placeholder="Plateformes (ex: Crunchyroll, Netflix)" />
+      <input type="text" id="newSim" placeholder="Similaire à (optionnel)" />
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
+        <button class="btn-ghost" onclick="closeAddModal()">Annuler</button>
+        <button class="btn-primary" onclick="submitNewItem()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const ALL_PLATFORMS = ["Crunchyroll", "ADN", "Netflix", "Prime Video", "Disney+", "Pluto TV"];
+
+    // Collez votre URL /exec Animés entre les guillemets ci-dessous pour une connexion automatique sur tous vos appareils :
+    let scriptUrl = "https://script.google.com/macros/s/AKfycbxw1nbpwrzs8zATOeiHdJ7TBXsD2FTMR6dt8wj1Ki6m-TlRWkOPUPB9pMUutWxulNt2WQ/exec";
+    try {
+      const saved = localStorage.getItem("anime_matrix_url_v9");
+      if (saved && saved.includes("/exec")) {
+        scriptUrl = saved.trim();
+      }
+    } catch (e) {}
+
+    let items = [];
+    let currentTab = "todo";
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 4000);
+    }
+
+    function toggleConfig(forceOpen) {
+      const p = document.getElementById("configPanel");
+      if (forceOpen === true) p.classList.add("open");
+      else p.classList.toggle("open");
+      document.getElementById("scriptUrlInput").value = scriptUrl;
+    }
+
+    function saveScriptUrl() {
+      const val = document.getElementById("scriptUrlInput").value.trim();
+      if (!val.includes("/exec")) {
+        showToast("⚠️ L'URL doit se terminer par /exec");
+        return;
+      }
+      scriptUrl = val;
+      try { localStorage.setItem("anime_matrix_url_v9", scriptUrl); } catch (e) {}
+      document.getElementById("configPanel").classList.remove("open");
+      loadFromSheet();
+    }
+
+    function normalizeItem(raw, index) {
+      if (!raw || typeof raw !== "object") return null;
+      const keys = Object.keys(raw);
+      const findVal = (candidates) => {
+        for (const c of candidates) {
+          if (raw[c] !== undefined && raw[c] !== null && String(raw[c]).trim() !== "") return raw[c];
+        }
+        for (const k of keys) {
+          const lk = k.toLowerCase();
+          for (const c of candidates) {
+            if (lk.includes(c.toLowerCase()) && raw[k] !== undefined && String(raw[k]).trim() !== "") return raw[k];
+          }
+        }
+        return "";
+      };
+
+      const titre = String(findVal(["titre", "title", "nom", "name"]) || "").trim();
+      if (!titre || titre.toLowerCase() === "undefined") return null;
+
+      let platStr = String(findVal(["plateformes", "platforms", "plateforme", "platform"]) || "");
+      if (platStr.toLowerCase() === "true" || platStr.toLowerCase() === "false") platStr = "";
+
+      let yearVal = findVal(["annee", "year"]);
+      if (String(yearVal).toLowerCase() === "true" || String(yearVal).toLowerCase() === "false") yearVal = "";
+
+      return {
+        id: String(findVal(["id"]) || (index + 1)),
+        titre: titre,
+        genre: String(findVal(["genre", "type", "categorie"]) || "Action / Shōnen"),
+        plateformes: platStr,
+        statut: String(findVal(["statut", "status", "etat"]) || "À voir"),
+        note: Number(findVal(["note", "rating", "score"]) || 0),
+        similaires: String(findVal(["similaires", "similars", "similaire", "similar"]) || ""),
+        annee: yearVal
+      };
+    }
+
+    function jsonpRequest(params) {
+      return new Promise((resolve, reject) => {
+        const cbName = "cb_ani_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+        const query = Object.keys(params)
+          .map(k => encodeURIComponent(k) + "=" + encodeURIComponent(params[k]))
+          .join("&");
+        const sep = scriptUrl.includes("?") ? "&" : "?";
+        const fullUrl = scriptUrl + sep + query + "&callback=" + cbName + "&_t=" + Date.now();
+
+        const script = document.createElement("script");
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error("Délai dépassé"));
+        }, 45000);
+
+        function cleanup() {
+          clearTimeout(timer);
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+        }
+
+        window[cbName] = function(data) {
+          cleanup();
+          resolve(data);
+        };
+
+        script.onerror = function() {
+          cleanup();
+          reject(new Error("Erreur réseau JSONP"));
+        };
+
+        script.src = fullUrl;
+        document.body.appendChild(script);
+      });
+    }
+
+    async function loadFromSheet() {
+      const badge = document.getElementById("syncBadge");
+      if (!scriptUrl || !scriptUrl.includes("/exec")) {
+        badge.className = "badge-status badge-offline";
+        badge.textContent = "⚙️ Collez votre URL /exec";
+        toggleConfig(true);
+        return;
+      }
+
+      badge.className = "badge-status badge-offline";
+      badge.textContent = "⏳ Synchronisation...";
+
+      try {
+        const sep = scriptUrl.includes("?") ? "&" : "?";
+        const resFetch = await fetch(scriptUrl + sep + "action=list&_t=" + Date.now());
+        if (resFetch.ok) {
+          const data = await resFetch.json();
+          if (data && Array.isArray(data.items)) {
+            items = data.items.map((it, idx) => normalizeItem(it, idx)).filter(Boolean);
+            badge.className = "badge-status badge-online";
+            badge.textContent = "🟢 En ligne (" + items.length + " titres)";
+            updateGenreFilter();
+            render();
+            return;
+          }
+        }
+      } catch (e) {}
+
+      try {
+        const res = await jsonpRequest({ action: "list" });
+        if (res && Array.isArray(res.items)) {
+          items = res.items.map((it, idx) => normalizeItem(it, idx)).filter(Boolean);
+          badge.className = "badge-status badge-online";
+          badge.textContent = "🟢 En ligne (" + items.length + " titres)";
+          updateGenreFilter();
+          render();
+          return;
+        }
+      } catch (err) {}
+
+      badge.className = "badge-status badge-offline";
+      badge.textContent = "🔴 Erreur lien (vérifiez ⚙️)";
+      toggleConfig(true);
+      showToast("⚠️ Lien rejeté : vérifiez l'URL copiée depuis Apps Script.");
+    }
+
+    function updateGenreFilter() {
+      const select = document.getElementById("genreFilter");
+      const current = select.value;
+      const genres = new Set();
+      items.forEach(it => {
+        it.genre.split(/[/,]/).forEach(g => {
+          const clean = g.trim();
+          if (clean) genres.add(clean);
+        });
+      });
+      select.innerHTML = '<option value="">🏷️ Tous les genres</option>';
+      Array.from(genres).sort().forEach(g => {
+        const opt = document.createElement("option");
+        opt.value = g;
+        opt.textContent = g;
+        select.appendChild(opt);
+      });
+      select.value = current;
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById("tabTodo").classList.toggle("active", tab === "todo");
+      document.getElementById("tabDone").classList.toggle("active", tab === "done");
+      render();
+    }
+
+    function isDone(statut) {
+      const s = String(statut || "").toLowerCase();
+      return s.includes("déjà") || s.includes("deja") || s === "vu";
+    }
+
+    async function callApi(payload) {
+      try {
+        const query = Object.keys(payload)
+          .map(k => encodeURIComponent(k) + "=" + encodeURIComponent(payload[k]))
+          .join("&");
+        const sep = scriptUrl.includes("?") ? "&" : "?";
+        const r = await fetch(scriptUrl + sep + query + "&_t=" + Date.now());
+        if (r.ok) return await r.json();
+      } catch (e) {}
+      return await jsonpRequest(payload);
+    }
+
+    async function updateItem(id, changes) {
+      const idx = items.findIndex(x => String(x.id) === String(id));
+      if (idx !== -1) {
+        Object.assign(items[idx], changes);
+        render();
+      }
+      try {
+        const payload = { action: "update", id: id };
+        if (changes.statut !== undefined) { payload.statut = changes.statut; payload.status = changes.statut; }
+        if (changes.note !== undefined) { payload.note = changes.note; }
+        if (changes.plateformes !== undefined) { payload.plateformes = changes.plateformes; payload.platforms = changes.plateformes; }
+        const res = await callApi(payload);
+        if (res && Array.isArray(res.items)) {
+          items = res.items.map((it, i) => normalizeItem(it, i)).filter(Boolean);
+          render();
+        }
+      } catch (e) {
+        showToast("⚠️ Erreur lors de l'enregistrement sur Google Sheets");
+      }
+    }
+
+    function togglePlatform(id, plat) {
+      const item = items.find(x => String(x.id) === String(id));
+      if (!item) return;
+      let list = item.plateformes
+        .split(",")
+        .map(p => p.trim())
+        .filter(p => p && !p.toLowerCase().includes("vérifier"));
+      if (list.includes(plat)) {
+        list = list.filter(p => p !== plat);
+      } else {
+        list.push(plat);
+      }
+      updateItem(id, { plateformes: list.join(", ") });
+    }
+
+    async function discoverMore() {
+      const btn = document.getElementById("btnDiscover");
+      const oldText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "⏳ Recherche en cours...";
+      try {
+        const res = await callApi({ action: "discover" });
+        if (res && Array.isArray(res.items)) {
+          items = res.items.map((it, i) => normalizeItem(it, i)).filter(Boolean);
+          document.getElementById("syncBadge").textContent = "🟢 En ligne (" + items.length + " titres)";
+          updateGenreFilter();
+          render();
+          showToast("✨ " + (res.message || "Nouveaux animés ajoutés !"));
+        }
+      } catch (e) {
+        showToast("⚠️ Erreur pendant la recherche automatique");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldText;
+      }
+    }
+
+    function openAddModal() { document.getElementById("addModal").classList.add("open"); }
+    function closeAddModal() { document.getElementById("addModal").classList.remove("open"); }
+
+    async function submitNewItem() {
+      const titre = document.getElementById("newTitre").value.trim();
+      if (!titre) return;
+      const genre = document.getElementById("newGenre").value.trim() || "Action / Shōnen";
+      const plats = document.getElementById("newPlats").value.trim() || "Crunchyroll";
+      const sim = document.getElementById("newSim").value.trim();
+      closeAddModal();
+      showToast("⏳ Ajout en cours...");
+      try {
+        const res = await callApi({
+          action: "add",
+          titre: titre,
+          title: titre,
+          genre: genre,
+          plateformes: plats,
+          platforms: plats,
+          similaires: sim,
+          similars: sim
+        });
+        if (res && Array.isArray(res.items)) {
+          items = res.items.map((it, i) => normalizeItem(it, i)).filter(Boolean);
+          document.getElementById("syncBadge").textContent = "🟢 En ligne (" + items.length + " titres)";
+          updateGenreFilter();
+          render();
+          showToast("✅ " + titre + " ajouté !");
+        }
+      } catch (e) {
+        showToast("⚠️ Erreur lors de l'ajout");
+      }
+    }
+
+    function render() {
+      const todoCount = items.filter(it => !isDone(it.statut)).length;
+      const doneCount = items.filter(it => isDone(it.statut)).length;
+      document.getElementById("countTodo").textContent = todoCount;
+      document.getElementById("countDone").textContent = doneCount;
+
+      const q = document.getElementById("searchInput").value.toLowerCase().trim();
+      const plat = document.getElementById("platformFilter").value;
+      const genre = document.getElementById("genreFilter").value;
+      const sort = document.getElementById("sortFilter").value;
+
+      const favGenres = {};
+      items.forEach(it => {
+        if (it.note >= 4) {
+          it.genre.split(/[/,]/).forEach(g => {
+            const k = g.trim().toLowerCase();
+            if (k) favGenres[k] = (favGenres[k] || 0) + it.note;
+          });
+        }
+      });
+
+      let filtered = items.filter(it => {
+        const done = isDone(it.statut);
+        if (currentTab === "todo" && done) return false;
+        if (currentTab === "done" && !done) return false;
+        if (q && !it.titre.toLowerCase().includes(q) && !it.genre.toLowerCase().includes(q) && !it.similaires.toLowerCase().includes(q)) return false;
+        if (plat && !it.plateformes.toLowerCase().includes(plat.toLowerCase())) return false;
+        if (genre && !it.genre.toLowerCase().includes(genre.toLowerCase())) return false;
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (sort === "note_desc") return b.note - a.note;
+        if (sort === "title_asc") return a.titre.localeCompare(b.titre);
+        if (sort === "recent") return Number(b.id) - Number(a.id);
+        const score = (item) => {
+          let s = item.note * 10;
+          item.genre.split(/[/,]/).forEach(g => {
+            s += (favGenres[g.trim().toLowerCase()] || 0);
+          });
+          return s;
+        };
+        return score(b) - score(a);
+      });
+
+      const grid = document.getElementById("cardsGrid");
+      grid.innerHTML = "";
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:40px; color:var(--muted);">Aucun animé dans cette vue.</div>';
+        return;
+      }
+
+      filtered.forEach(it => {
+        const done = isDone(it.statut);
+        const searchVfUrl = "https://www.justwatch.com/fr/recherche?q=" + encodeURIComponent(it.titre);
+        const platsHtml = ALL_PLATFORMS.map(p => {
+          const active = it.plateformes.toLowerCase().includes(p.toLowerCase());
+          return `<span class="plat-chip ${active ? 'active' : ''}" onclick="togglePlatform('${it.id}', '${p}')">${p}</span>`;
+        }).join("");
+
+        let starsHtml = "";
+        for (let s = 1; s <= 5; s++) {
+          const filled = s <= it.note;
+          const nextNote = (s === it.note) ? 0 : s;
+          starsHtml += `<span class="star ${filled ? 'filled' : ''}" onclick="updateItem('${it.id}', { note: ${nextNote} })">★</span>`;
+        }
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div>
+            <div class="card-header">
+              <div>
+                <div class="card-title">${escapeHtml(it.titre)}</div>
+                <div class="card-genre">${escapeHtml(it.genre)} ${it.annee ? '• ' + escapeHtml(String(it.annee)) : ''}</div>
+              </div>
+              <a class="verify-link" href="${searchVfUrl}" target="_blank" rel="noopener">🔍 Où voir (VF)</a>
+            </div>
+            <div class="platforms" style="margin-top:10px;">${platsHtml}</div>
+            ${it.similaires ? `<div class="similars-tag" style="margin-top:8px;">💡 ${escapeHtml(it.similaires)}</div>` : ''}
+          </div>
+          <div class="card-footer">
+            <div class="stars">${starsHtml}</div>
+            <div class="status-btns">
+              <button class="btn-stat ${!done ? 'active-todo' : ''}" onclick="updateItem('${it.id}', { statut: 'À voir' })">À voir</button>
+              <button class="btn-stat ${done ? 'active-done' : ''}" onclick="updateItem('${it.id}', { statut: 'Déjà vu' })">Déjà vu</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function exportCSV() {
+      const headers = ["ID", "Titre", "Genre", "Plateformes", "Statut", "Note", "Similaires", "Annee"];
+      const rows = items.map(it => [
+        it.id, it.titre, it.genre, it.plateformes, it.statut, it.note, it.similaires, it.annee
+      ].map(v => '"' + String(v || "").replace(/"/g, '""') + '"').join(";"));
+      const csv = "\uFEFF" + headers.join(";") + "\n" + rows.join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "matrice_animes_vf.csv";
+      a.click();
+    }
+
+    window.addEventListener("DOMContentLoaded", loadFromSheet);
+  </script>
+</body>
+</html>
