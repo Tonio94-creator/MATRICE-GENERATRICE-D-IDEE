@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Matrice Jeux PC VF</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #263349;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #8b5cf6;
+      --green: #10b981;
+      --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; max-width: 1200px; margin: 0 auto; padding-bottom: 60px; }
+
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; background: var(--card); padding: 14px; border-radius: 14px; border: 1px solid var(--border); }
+    .header-left { display: flex; align-items: center; gap: 10px; }
+    .btn-home { background: #334155; color: #fff; text-decoration: none; padding: 8px 12px; border-radius: 10px; font-size: 0.88rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; border: 1px solid #475569; }
+    .btn-home:hover { background: #475569; }
+    h1 { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .status-badge { padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; background: #334155; color: #cbd5e1; display: inline-flex; align-items: center; gap: 6px; }
+    .status-badge.online { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .status-badge.offline { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+
+    button { cursor: pointer; border: none; border-radius: 10px; padding: 8px 13px; font-size: 0.88rem; font-weight: 600; transition: 0.15s; }
+    .btn-icon { background: #334155; color: var(--text); padding: 8px 11px; }
+    .btn-icon:hover { background: #475569; }
+    .btn-discover { background: linear-gradient(135deg, #8b5cf6, #6366f1); color: #fff; }
+    .btn-discover:hover { opacity: 0.92; }
+    .btn-discover:disabled { opacity: 0.5; cursor: wait; }
+
+    .config-panel { background: var(--card); border: 1px solid var(--accent); padding: 14px; border-radius: 12px; margin-bottom: 16px; display: none; }
+    .config-panel.open { display: block; }
+    .config-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .config-row input { flex: 1; min-width: 240px; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: #fff; font-size: 0.88rem; }
+    .btn-primary { background: var(--blue); color: #fff; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab { flex: 1; min-width: 140px; padding: 11px; border-radius: 12px; background: var(--card); color: var(--muted); border: 1px solid var(--border); text-align: center; font-weight: 700; }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 16px; background: var(--card); padding: 12px; border-radius: 12px; border: 1px solid var(--border); }
+    .filters input, .filters select { width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 0.9rem; }
+
+    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .btn-secondary { background: #334155; color: #e2e8f0; font-size: 0.84rem; }
+    .btn-secondary:hover { background: #475569; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+    .game-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; transition: 0.15s; }
+    .game-card:hover { border-color: #475569; background: var(--card-hover); }
+    .game-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .game-title { font-size: 1.05rem; font-weight: 700; color: #fff; line-height: 1.3; }
+    .game-studio { font-size: 0.85rem; color: #c4b5fd; font-weight: 600; margin-top: 2px; }
+    .game-year { font-size: 0.78rem; background: #0f172a; padding: 3px 8px; border-radius: 6px; color: var(--muted); white-space: nowrap; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tag { font-size: 0.76rem; padding: 3px 8px; border-radius: 6px; background: rgba(139, 92, 246, 0.16); color: #ddd6fe; border: 1px solid rgba(139, 92, 246, 0.35); }
+    .tag.store { background: rgba(59, 130, 246, 0.16); color: #93c5fd; border-color: rgba(59, 130, 246, 0.35); }
+
+    .similar-box { font-size: 0.8rem; color: var(--muted); background: rgba(15, 23, 42, 0.6); padding: 7px 10px; border-radius: 8px; }
+
+    .card-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+    .stars { display: inline-flex; gap: 2px; }
+    .star { font-size: 1.25rem; cursor: pointer; color: #475569; user-select: none; }
+    .star.filled { color: #f59e0b; }
+
+    .action-btns { display: flex; gap: 6px; align-items: center; }
+    .btn-status { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; background: #334155; color: #fff; }
+    .btn-status.done { background: var(--green); color: #064e3b; }
+    .btn-link { text-decoration: none; background: #0f172a; color: #cbd5e1; padding: 6px 9px; border-radius: 8px; font-size: 0.78rem; border: 1px solid var(--border); }
+    .btn-link:hover { border-color: var(--accent); color: #fff; }
+
+    .add-modal { background: var(--card); border: 1px solid var(--border); padding: 14px; border-radius: 12px; margin-bottom: 16px; display: none; }
+    .add-modal.open { display: block; }
+    .add-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-top: 10px; }
+    .add-grid input, .add-grid select { padding: 9px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: #fff; }
+
+    .toast { position: fixed; bottom: 18px; right: 18px; background: #1e293b; color: #fff; border: 1px solid var(--accent); padding: 11px 16px; border-radius: 10px; font-size: 0.88rem; box-shadow: 0 10px 25px rgba(0,0,0,0.5); z-index: 999; display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <a href="index.html" class="btn-home">🏠 Accueil</a>
+    <h1>💻 Jeux PC VF</h1>
+  </div>
+  <div class="header-right">
+    <span id="statusBadge" class="status-badge offline">🟡 Hors-ligne</span>
+    <button class="btn-discover" id="btnDiscover" onclick="discoverSimilar()">✨ Relancer 20 similaires PC</button>
+    <button class="btn-icon" onclick="loadData()" title="Actualiser">🔄</button>
+    <button class="btn-icon" onclick="toggleConfig()" title="Configuration Google Sheets">⚙️</button>
+  </div>
+</header>
+
+<div id="configPanel" class="config-panel">
+  <strong>Connexion Google Apps Script (URL /exec) :</strong>
+  <div class="config-row">
+    <input type="text" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+    <button class="btn-primary" onclick="saveConfig()">Connecter</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" id="tabToPlay" onclick="switchTab('A jouer')">🕹️ Propositions & À jouer (<span id="countToPlay">0</span>)</button>
+  <button class="tab" id="tabPlayed" onclick="switchTab('Deja joue')">🏆 Déjà joué / Terminé (<span id="countPlayed">0</span>)</button>
+</div>
+
+<div class="filters">
+  <input type="text" id="searchInput" placeholder="🔍 Titre PC, studio, genre..." oninput="renderGames()" />
+  <select id="storeFilter" onchange="renderGames()">
+    <option value="">Toutes les boutiques PC</option>
+    <option value="Steam">Steam</option>
+    <option value="GOG">GOG (Sans DRM)</option>
+    <option value="Epic Games">Epic Games Store</option>
+    <option value="Game Pass">PC Game Pass</option>
+    <option value="Ubisoft">Ubisoft Connect</option>
+    <option value="EA App">EA App</option>
+  </select>
+  <select id="genreFilter" onchange="renderGames()">
+    <option value="">Tous les genres PC</option>
+    <option value="RPG">RPG / J-RPG / Action-RPG</option>
+    <option value="Monde ouvert">Monde ouvert</option>
+    <option value="Stratégie">Stratégie / 4X / Temps réel</option>
+    <option value="Gestion">Gestion / City-Builder / Automatisation</option>
+    <option value="Action-Aventure">Action-Aventure</option>
+    <option value="Souls-like">Souls-like</option>
+    <option value="Tour par tour">Tour par tour</option>
+    <option value="Survie">Survie / Exploration</option>
+    <option value="Indé">Jeux Indépendants / Roguelike</option>
+    <option value="Horror">Survival Horror</option>
+  </select>
+  <select id="sortFilter" onchange="renderGames()">
+    <option value="affinity">Tri : Affinité avec mes coups de cœur</option>
+    <option value="note">Tri : Mes meilleures notes</option>
+    <option value="alpha">Tri : Alphabétique (A-Z)</option>
+    <option value="recent">Tri : Ajouts récents</option>
+  </select>
+</div>
+
+<div class="toolbar">
+  <button class="btn-secondary" onclick="toggleAddModal()">➕ Ajouter un jeu PC manuellement</button>
+  <button class="btn-secondary" onclick="exportCSV()">📥 Exporter CSV / Excel</button>
+</div>
+
+<div id="addModal" class="add-modal">
+  <strong>Ajouter un nouveau jeu PC à la matrice :</strong>
+  <div class="add-grid">
+    <input type="text" id="newTitre" placeholder="Titre du jeu PC *" />
+    <input type="text" id="newStudio" placeholder="Studio (ex: Larian, Valve)" />
+    <input type="text" id="newGenre" placeholder="Genre (ex: RPG, Gestion, Stratégie)" />
+    <input type="text" id="newBoutiques" placeholder="Boutiques (ex: Steam, GOG)" value="Steam" />
+    <select id="newStatut">
+      <option value="A jouer">À jouer</option>
+      <option value="Deja joue">Déjà joué</option>
+    </select>
+    <button class="btn-primary" onclick="submitNewGame()">Enregistrer</button>
+  </div>
+</div>
+
+<div id="gamesGrid" class="grid"></div>
+<div id="toast" class="toast"></div>
+
+<script>
+  let scriptUrl = "https://script.google.com/macros/s/AKfycbwUxHR_-16G3QncokgRZkYxHET9RPxz50TCAI4MDDBlWvx5GX3VMyUySP2M0JajAz6LpA/exec";
+  try {
+    const saved = localStorage.getItem("matrice_jeux_url");
+    if (saved) scriptUrl = saved;
+  } catch (e) {}
+
+  let currentTab = "A jouer";
+  let games = [
+    { id: "1", titre: "The Witcher 3: Wild Hunt", studio: "CD Projekt Red", genre: "RPG, Monde ouvert, Dark Fantasy", boutiques: "Steam, GOG, Epic Games", statut: "A jouer", note: 0, similaires: "Elden Ring, Red Dead Redemption 2", annee: 2015 },
+    { id: "2", titre: "Elden Ring", studio: "FromSoftware", genre: "Action-RPG, Souls-like, Fantasy", boutiques: "Steam", statut: "A jouer", note: 0, similaires: "Dark Souls III, Sekiro", annee: 2022 },
+    { id: "3", titre: "Baldur's Gate 3", studio: "Larian Studios", genre: "RPG, Tour par tour, Fantasy", boutiques: "Steam, GOG", statut: "A jouer", note: 0, similaires: "Divinity: Original Sin 2", annee: 2023 },
+    { id: "4", titre: "Cyberpunk 2077", studio: "CD Projekt Red", genre: "Action-RPG, Sci-Fi, Monde ouvert", boutiques: "Steam, GOG, Epic Games", statut: "A jouer", note: 0, similaires: "Deus Ex, The Witcher 3", annee: 2020 },
+    { id: "5", titre: "Clair Obscur: Expedition 33", studio: "Sandfall Interactive", genre: "RPG, Tour par tour, Fantasy", boutiques: "Steam, Epic Games, Game Pass", statut: "A jouer", note: 0, similaires: "Persona 5 Royal, Final Fantasy X", annee: 2025 },
+    { id: "6", titre: "Anno 1800", studio: "Ubisoft Mainz", genre: "Gestion, City-Builder, Stratégie", boutiques: "Steam, Ubisoft Connect, Epic Games", statut: "A jouer", note: 0, similaires: "Frostpunk 2, Cities: Skylines", annee: 2019 }
+  ];
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.style.display = "block";
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 3500);
+  }
+
+  function toggleConfig() {
+    const p = document.getElementById("configPanel");
+    p.classList.toggle("open");
+    document.getElementById("scriptUrlInput").value = scriptUrl;
+  }
+
+  function toggleAddModal() {
+    document.getElementById("addModal").classList.toggle("open");
+  }
+
+  function saveConfig() {
+    const val = document.getElementById("scriptUrlInput").value.trim();
+    if (!val) return;
+    scriptUrl = val;
+    try { localStorage.setItem("matrice_jeux_url", scriptUrl); } catch (e) {}
+    document.getElementById("configPanel").classList.remove("open");
+    loadData();
+  }
+
+  function setStatus(online, count) {
+    const badge = document.getElementById("statusBadge");
+    if (online) {
+      badge.className = "status-badge online";
+      badge.textContent = "🟢 En ligne (" + count + " jeux PC)";
+    } else {
+      badge.className = "status-badge offline";
+      badge.textContent = "🟡 Liste locale (" + count + ")";
+    }
+  }
+
+  function callApi(paramsObj) {
+    return new Promise((resolve, reject) => {
+      if (!scriptUrl) return reject("No URL");
+      const query = Object.keys(paramsObj)
+        .map(k => encodeURIComponent(k) + "=" + encodeURIComponent(paramsObj[k]))
+        .join("&");
+      const fullUrl = scriptUrl + (scriptUrl.includes("?") ? "&" : "?") + query;
+
+      fetch(fullUrl, { method: "GET", redirect: "follow" })
+        .then(r => r.json())
+        .then(data => resolve(data))
+        .catch(() => {
+          const cbName = "jsonp_cb_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+          window[cbName] = function(data) {
+            delete window[cbName];
+            script.remove();
+            resolve(data);
+          };
+          const script = document.createElement("script");
+          script.src = fullUrl + "&callback=" + cbName;
+          script.onerror = () => {
+            delete window[cbName];
+            script.remove();
+            reject("JSONP error");
+          };
+          document.body.appendChild(script);
+        });
+    });
+  }
+
+  function normalizeItems(rawItems) {
+    if (!Array.isArray(rawItems)) return [];
+    return rawItems
+      .filter(it => it && (it.titre || it.title))
+      .map((it, idx) => ({
+        id: String(it.id || idx + 1),
+        titre: String(it.titre || it.title || "").trim(),
+        studio: String(it.studio || it.auteur || "Studio PC").trim(),
+        genre: String(it.genre || "Action-Aventure").trim(),
+        boutiques: String(it.boutiques || it.plateformes || "Steam").trim(),
+        statut: (String(it.statut || it.status || "").toLowerCase().includes("joue") && !String(it.statut || it.status || "").toLowerCase().includes("a jouer") && !String(it.statut || it.status || "").toLowerCase().includes("à jouer")) ? "Deja joue" : "A jouer",
+        note: Number(it.note) || 0,
+        similaires: String(it.similaires || it.similars || "").trim(),
+        annee: it.annee || it.year || ""
+      }));
+  }
+
+  function loadData() {
+    if (!scriptUrl) {
+      document.getElementById("configPanel").classList.add("open");
+      setStatus(false, games.length);
+      renderGames();
+      return;
+    }
+    callApi({ action: "get" })
+      .then(res => {
+        if (res && res.status === "ok" && Array.isArray(res.items)) {
+          games = normalizeItems(res.items);
+          setStatus(true, games.length);
+          renderGames();
+        } else {
+          setStatus(false, games.length);
+          renderGames();
+        }
+      })
+      .catch(() => {
+        setStatus(false, games.length);
+        renderGames();
+      });
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.getElementById("tabToPlay").classList.toggle("active", tab === "A jouer");
+    document.getElementById("tabPlayed").classList.toggle("active", tab === "Deja joue");
+    renderGames();
+  }
+
+  function rateGame(id, titre, newNote) {
+    const item = games.find(g => g.id === String(id) || g.titre === titre);
+    if (item) {
+      item.note = item.note === newNote ? 0 : newNote;
+      renderGames();
+      if (scriptUrl) {
+        callApi({ action: "update", id: item.id, titre: item.titre, note: item.note })
+          .then(() => showToast("Note enregistrée : " + item.note + "/5"))
+          .catch(() => showToast("Sauvegardé localement"));
+      }
+    }
+  }
+
+  function togglePlayedStatus(id, titre) {
+    const item = games.find(g => g.id === String(id) || g.titre === titre);
+    if (item) {
+      item.statut = item.statut === "Deja joue" ? "A jouer" : "Deja joue";
+      renderGames();
+      if (scriptUrl) {
+        callApi({ action: "update", id: item.id, titre: item.titre, statut: item.statut })
+          .then(() => showToast(item.statut === "Deja joue" ? "Déplacé dans Déjà joué 🏆" : "Remis dans À jouer 🕹️"))
+          .catch(() => showToast("Statut modifié localement"));
+      }
+    }
+  }
+
+  function discoverSimilar() {
+    if (!scriptUrl) {
+      showToast("Connectez d'abord votre Google Sheet via ⚙️");
+      toggleConfig();
+      return;
+    }
+    const btn = document.getElementById("btnDiscover");
+    btn.disabled = true;
+    btn.textContent = "⏳ Recherche PC en cours...";
+    callApi({ action: "discover" })
+      .then(res => {
+        btn.disabled = false;
+        btn.textContent = "✨ Relancer 20 similaires PC";
+        if (res && res.status === "ok") {
+          games = normalizeItems(res.items);
+          setStatus(true, games.length);
+          renderGames();
+          showToast("✨ " + (res.added || 0) + " nouveaux jeux PC ajoutés !");
+        }
+      })
+      .catch(() => {
+        btn.disabled = false;
+        btn.textContent = "✨ Relancer 20 similaires PC";
+        showToast("Erreur lors de la recherche");
+      });
+  }
+
+  function submitNewGame() {
+    const titre = document.getElementById("newTitre").value.trim();
+    const studio = document.getElementById("newStudio").value.trim() || "Studio PC";
+    const genre = document.getElementById("newGenre").value.trim() || "Action-Aventure";
+    const boutiques = document.getElementById("newBoutiques").value.trim() || "Steam";
+    const statut = document.getElementById("newStatut").value;
+
+    if (!titre) {
+      showToast("Veuillez saisir un titre");
+      return;
+    }
+
+    const newItem = {
+      id: String(Date.now()),
+      titre, studio, genre, boutiques, statut, note: 0, similaires: "Ajout manuel", annee: ""
+    };
+    games.unshift(newItem);
+    document.getElementById("newTitre").value = "";
+    document.getElementById("newStudio").value = "";
+    document.getElementById("addModal").classList.remove("open");
+    renderGames();
+
+    if (scriptUrl) {
+      callApi({ action: "add", titre, studio, genre, boutiques, statut })
+        .then(res => {
+          if (res && res.items) games = normalizeItems(res.items);
+          setStatus(true, games.length);
+          renderGames();
+          showToast("Jeu PC ajouté au Google Sheet !");
+        });
+    }
+  }
+
+  function getAffinityScore(game) {
+    const favGenres = new Set();
+    games.filter(g => g.note >= 4).forEach(g => {
+      g.genre.split(",").forEach(x => favGenres.add(x.trim().toLowerCase()));
+    });
+    let score = 0;
+    game.genre.split(",").forEach(x => {
+      if (favGenres.has(x.trim().toLowerCase())) score += 2;
+    });
+    if (game.similaires) score += 1;
+    return score;
+  }
+
+  function renderGames() {
+    const toPlayCount = games.filter(g => g.statut !== "Deja joue").length;
+    const playedCount = games.filter(g => g.statut === "Deja joue").length;
+    document.getElementById("countToPlay").textContent = toPlayCount;
+    document.getElementById("countPlayed").textContent = playedCount;
+
+    const search = document.getElementById("searchInput").value.toLowerCase().trim();
+    const storeF = document.getElementById("storeFilter").value.toLowerCase();
+    const genreF = document.getElementById("genreFilter").value.toLowerCase();
+    const sortBy = document.getElementById("sortFilter").value;
+
+    let filtered = games.filter(g => {
+      const matchTab = currentTab === "Deja joue" ? g.statut === "Deja joue" : g.statut !== "Deja joue";
+      if (!matchTab) return false;
+      if (search && !g.titre.toLowerCase().includes(search) && !g.studio.toLowerCase().includes(search) && !g.genre.toLowerCase().includes(search)) return false;
+      if (storeF && !g.boutiques.toLowerCase().includes(storeF)) return false;
+      if (genreF && !g.genre.toLowerCase().includes(genreF)) return false;
+      return true;
+    });
+
+    if (sortBy === "affinity") {
+      filtered.sort((a, b) => getAffinityScore(b) - getAffinityScore(a));
+    } else if (sortBy === "note") {
+      filtered.sort((a, b) => b.note - a.note);
+    } else if (sortBy === "alpha") {
+      filtered.sort((a, b) => a.titre.localeCompare(b.titre));
+    } else if (sortBy === "recent") {
+      filtered.sort((a, b) => Number(b.id) - Number(a.id));
+    }
+
+    const grid = document.getElementById("gamesGrid");
+    grid.innerHTML = "";
+
+    filtered.forEach(game => {
+      const starsHtml = [1, 2, 3, 4, 5].map(n =>
+        `<span class="star ${game.note >= n ? 'filled' : ''}" onclick="rateGame('${game.id}', '${game.titre.replace(/'/g, "\'")}', ${n})">★</span>`
+      ).join("");
+
+      const genresHtml = game.genre.split(",").map(x => `<span class="tag">${x.trim()}</span>`).join("");
+      const storesHtml = game.boutiques.split(",").map(p => `<span class="tag store">${p.trim()}</span>`).join("");
+      const steamUrl = "https://store.steampowered.com/search/?term=" + encodeURIComponent(game.titre);
+
+      const card = document.createElement("div");
+      card.className = "game-card";
+      card.innerHTML = `
+        <div>
+          <div class="game-header">
+            <div>
+              <div class="game-title">${game.titre}</div>
+              <div class="game-studio">🏢 ${game.studio}</div>
+            </div>
+            ${game.annee ? `<span class="game-year">${game.annee}</span>` : ""}
+          </div>
+          <div class="tags" style="margin-top:8px;">${genresHtml}${storesHtml}</div>
+          ${game.similaires ? `<div class="similar-box" style="margin-top:8px;">💡 ${game.similaires}</div>` : ""}
+        </div>
+        <div class="card-actions">
+          <div class="stars">${starsHtml}</div>
+          <div class="action-btns">
+            <a href="${steamUrl}" target="_blank" class="btn-link" title="Voir la fiche et les avis sur Steam">🛒 Steam</a>
+            <button class="btn-status ${game.statut === 'Deja joue' ? 'done' : ''}" onclick="togglePlayedStatus('${game.id}', '${game.titre.replace(/'/g, "\'")}')">
+              ${game.statut === "Deja joue" ? "🏆 Déjà joué" : "🕹️ Marquer joué"}
+            </button>
+          </div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function exportCSV() {
+    const rows = [["Titre", "Studio", "Genre", "Boutiques", "Statut", "Note", "Annee"]];
+    games.forEach(g => {
+      rows.push([g.titre, g.studio, g.genre, g.boutiques, g.statut, g.note, g.annee]);
+    });
+    const csvContent = "﻿" + rows.map(r => r.map(v => '"' + String(v || "").replace(/"/g, '""') + '"').join(";")).join("
+");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "matrice_jeux_pc_vf.csv";
+    a.click();
+  }
+
+  loadData();
+</script>
+</body>
+</html>

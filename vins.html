@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Matrice Vins & Cave</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #263349;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #e11d48;
+      --green: #10b981;
+      --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; max-width: 1200px; margin: 0 auto; padding-bottom: 60px; }
+
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; background: var(--card); padding: 14px; border-radius: 14px; border: 1px solid var(--border); }
+    .header-left { display: flex; align-items: center; gap: 10px; }
+    .btn-home { background: #334155; color: #fff; text-decoration: none; padding: 8px 12px; border-radius: 10px; font-size: 0.88rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; border: 1px solid #475569; }
+    .btn-home:hover { background: #475569; }
+    h1 { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .status-badge { padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; background: #334155; color: #cbd5e1; display: inline-flex; align-items: center; gap: 6px; }
+    .status-badge.online { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .status-badge.offline { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+
+    button { cursor: pointer; border: none; border-radius: 10px; padding: 8px 13px; font-size: 0.88rem; font-weight: 600; transition: 0.15s; }
+    .btn-icon { background: #334155; color: var(--text); padding: 8px 11px; }
+    .btn-icon:hover { background: #475569; }
+    .btn-discover { background: linear-gradient(135deg, #e11d48, #be123c); color: #fff; }
+    .btn-discover:hover { opacity: 0.92; }
+    .btn-discover:disabled { opacity: 0.5; cursor: wait; }
+
+    .config-panel { background: var(--card); border: 1px solid var(--accent); padding: 14px; border-radius: 12px; margin-bottom: 16px; display: none; }
+    .config-panel.open { display: block; }
+    .config-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .config-row input { flex: 1; min-width: 240px; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: #fff; font-size: 0.88rem; }
+    .btn-primary { background: var(--blue); color: #fff; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab { flex: 1; min-width: 140px; padding: 11px; border-radius: 12px; background: var(--card); color: var(--muted); border: 1px solid var(--border); text-align: center; font-weight: 700; }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 16px; background: var(--card); padding: 12px; border-radius: 12px; border: 1px solid var(--border); }
+    .filters input, .filters select { width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 0.9rem; }
+
+    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .btn-secondary { background: #334155; color: #e2e8f0; font-size: 0.84rem; }
+    .btn-secondary:hover { background: #475569; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+    .wine-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; transition: 0.15s; }
+    .wine-card:hover { border-color: #475569; background: var(--card-hover); }
+    .wine-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .wine-title { font-size: 1.05rem; font-weight: 700; color: #fff; line-height: 1.3; }
+    .wine-region { font-size: 0.85rem; color: #fda4af; font-weight: 600; margin-top: 2px; }
+    .wine-year { font-size: 0.78rem; background: #0f172a; padding: 3px 8px; border-radius: 6px; color: var(--muted); white-space: nowrap; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tag { font-size: 0.76rem; padding: 3px 8px; border-radius: 6px; background: rgba(225, 29, 72, 0.18); color: #fecdd3; border: 1px solid rgba(225, 29, 72, 0.38); }
+    .tag.blanc { background: rgba(250, 204, 21, 0.16); color: #fef08a; border-color: rgba(250, 204, 21, 0.35); }
+    .tag.rose { background: rgba(244, 114, 182, 0.16); color: #fbcfe8; border-color: rgba(244, 114, 182, 0.35); }
+    .tag.cepage { background: rgba(59, 130, 246, 0.15); color: #93c5fd; border-color: rgba(59, 130, 246, 0.3); }
+
+    .accords-box { font-size: 0.82rem; color: #cbd5e1; background: rgba(15, 23, 42, 0.55); padding: 7px 10px; border-radius: 8px; }
+    .similar-box { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+    .card-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+    .stars { display: inline-flex; gap: 2px; }
+    .star { font-size: 1.25rem; cursor: pointer; color: #475569; user-select: none; }
+    .star.filled { color: #f59e0b; }
+
+    .action-btns { display: flex; gap: 6px; align-items: center; }
+    .btn-status { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; background: #334155; color: #fff; }
+    .btn-status.done { background: var(--green); color: #064e3b; }
+    .btn-link { text-decoration: none; background: #0f172a; color: #cbd5e1; padding: 6px 9px; border-radius: 8px; font-size: 0.78rem; border: 1px solid var(--border); }
+    .btn-link:hover { border-color: var(--accent); color: #fff; }
+
+    .add-modal { background: var(--card); border: 1px solid var(--border); padding: 14px; border-radius: 12px; margin-bottom: 16px; display: none; }
+    .add-modal.open { display: block; }
+    .add-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-top: 10px; }
+    .add-grid input, .add-grid select { padding: 9px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: #fff; }
+
+    .toast { position: fixed; bottom: 18px; right: 18px; background: #1e293b; color: #fff; border: 1px solid var(--accent); padding: 11px 16px; border-radius: 10px; font-size: 0.88rem; box-shadow: 0 10px 25px rgba(0,0,0,0.5); z-index: 999; display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <a href="index.html" class="btn-home">🏠 Accueil</a>
+    <h1>🍷 Vins & Cave</h1>
+  </div>
+  <div class="header-right">
+    <span id="statusBadge" class="status-badge offline">🟡 Hors-ligne</span>
+    <button class="btn-discover" id="btnDiscover" onclick="discoverSimilar()">✨ Relancer 20 similaires</button>
+    <button class="btn-icon" onclick="loadData()" title="Actualiser">🔄</button>
+    <button class="btn-icon" onclick="toggleConfig()" title="Configuration Google Sheets">⚙️</button>
+  </div>
+</header>
+
+<div id="configPanel" class="config-panel">
+  <strong>Connexion Google Apps Script (URL /exec) :</strong>
+  <div class="config-row">
+    <input type="text" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+    <button class="btn-primary" onclick="saveConfig()">Connecter</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" id="tabToTaste" onclick="switchTab('A deguster')">🍾 En cave / À déguster (<span id="countToTaste">0</span>)</button>
+  <button class="tab" id="tabTasted" onclick="switchTab('Deguste')">🥂 Déjà dégusté (<span id="countTasted">0</span>)</button>
+</div>
+
+<div class="filters">
+  <input type="text" id="searchInput" placeholder="🔍 Appellation, cépage, accord mets..." oninput="renderWines()" />
+  <select id="colorFilter" onchange="renderWines()">
+    <option value="">Toutes les couleurs</option>
+    <option value="Rouge">Vin Rouge</option>
+    <option value="Blanc">Vin Blanc (Sec / Liquoreux)</option>
+    <option value="Rosé">Vin Rosé</option>
+    <option value="Effervescent">Champagne / Crémant</option>
+  </select>
+  <select id="regionFilter" onchange="renderWines()">
+    <option value="">Toutes les régions</option>
+    <option value="Bordeaux">Bordeaux</option>
+    <option value="Bourgogne">Bourgogne</option>
+    <option value="Vallée du Rhône">Vallée du Rhône</option>
+    <option value="Vallée de la Loire">Vallée de la Loire</option>
+    <option value="Alsace">Alsace</option>
+    <option value="Champagne">Champagne</option>
+    <option value="Languedoc">Languedoc</option>
+    <option value="Sud-Ouest">Sud-Ouest</option>
+    <option value="Provence">Provence</option>
+    <option value="Beaujolais">Beaujolais</option>
+    <option value="Italie">Italie / Espagne / Monde</option>
+  </select>
+  <select id="sortFilter" onchange="renderWines()">
+    <option value="affinity">Tri : Affinité avec mes coups de cœur</option>
+    <option value="note">Tri : Mes meilleures notes</option>
+    <option value="alpha">Tri : Alphabétique (A-Z)</option>
+    <option value="recent">Tri : Ajouts récents</option>
+  </select>
+</div>
+
+<div class="toolbar">
+  <button class="btn-secondary" onclick="toggleAddModal()">➕ Ajouter une bouteille</button>
+  <button class="btn-secondary" onclick="exportCSV()">📥 Exporter CSV / Excel</button>
+</div>
+
+<div id="addModal" class="add-modal">
+  <strong>Ajouter un vin ou une bouteille à la matrice :</strong>
+  <div class="add-grid">
+    <input type="text" id="newNom" placeholder="Appellation / Domaine *" />
+    <input type="text" id="newRegion" placeholder="Région (ex: Bourgogne)" />
+    <select id="newCouleur">
+      <option value="Rouge">Rouge</option>
+      <option value="Blanc">Blanc</option>
+      <option value="Blanc Liquoreux">Blanc Liquoreux</option>
+      <option value="Rosé">Rosé</option>
+      <option value="Effervescent">Effervescent / Champagne</option>
+    </select>
+    <input type="text" id="newCepages" placeholder="Cépages (ex: Pinot Noir)" />
+    <input type="text" id="newAccords" placeholder="Accords mets (ex: Viande rouge)" />
+    <input type="text" id="newMillesime" placeholder="Millésime (ex: 2020)" />
+    <button class="btn-primary" onclick="submitNewWine()">Enregistrer</button>
+  </div>
+</div>
+
+<div id="winesGrid" class="grid"></div>
+<div id="toast" class="toast"></div>
+
+<script>
+  let scriptUrl = "https://script.google.com/macros/s/AKfycby0scpwL7CKN4CLEGqcyTgfJ_JcwwZ40lxDXzEiTCpjAUg76lKW3uZT-8ayU8xbssaS/exec";
+  try {
+    const saved = localStorage.getItem("matrice_vins_url");
+    if (saved) scriptUrl = saved;
+  } catch (e) {}
+
+  let currentTab = "A deguster";
+  let wines = [
+    { id: "1", nom: "Châteauneuf-du-Pape", region: "Vallée du Rhône", couleur: "Rouge", cepages: "Grenache, Syrah, Mourvèdre", accords: "Gibier, Viande rouge, Fromages affinés", statut: "A deguster", note: 0, similaires: "Gigondas, Vacqueyras", millesime: 2020 },
+    { id: "2", nom: "Saint-Émilion Grand Cru", region: "Bordeaux", couleur: "Rouge", cepages: "Merlot, Cabernet Franc", accords: "Entrecôte, Magret de canard", statut: "A deguster", note: 0, similaires: "Pomerol", millesime: 2019 },
+    { id: "3", nom: "Gevrey-Chambertin", region: "Bourgogne", couleur: "Rouge", cepages: "Pinot Noir", accords: "Bœuf bourguignon, Volaille rôtie", statut: "A deguster", note: 0, similaires: "Nuits-Saint-Georges, Pommard", millesime: 2020 },
+    { id: "4", nom: "Meursault", region: "Bourgogne", couleur: "Blanc", cepages: "Chardonnay", accords: "Poissons en sauce, Risotto, Volaille à la crème", statut: "A deguster", note: 0, similaires: "Puligny-Montrachet", millesime: 2021 },
+    { id: "5", nom: "Sancerre Blanc", region: "Vallée de la Loire", couleur: "Blanc", cepages: "Sauvignon Blanc", accords: "Fromage de chèvre, Fruits de mer", statut: "A deguster", note: 0, similaires: "Pouilly-Fumé", millesime: 2023 },
+    { id: "6", nom: "Champagne Blanc de Blancs", region: "Champagne", couleur: "Effervescent", cepages: "Chardonnay", accords: "Apéritif, Saint-Jacques, Fruits de mer", statut: "A deguster", note: 0, similaires: "Crémant de Bourgogne", millesime: 2018 }
+  ];
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.style.display = "block";
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 3500);
+  }
+
+  function toggleConfig() {
+    const p = document.getElementById("configPanel");
+    p.classList.toggle("open");
+    document.getElementById("scriptUrlInput").value = scriptUrl;
+  }
+
+  function toggleAddModal() {
+    document.getElementById("addModal").classList.toggle("open");
+  }
+
+  function saveConfig() {
+    const val = document.getElementById("scriptUrlInput").value.trim();
+    if (!val) return;
+    scriptUrl = val;
+    try { localStorage.setItem("matrice_vins_url", scriptUrl); } catch (e) {}
+    document.getElementById("configPanel").classList.remove("open");
+    loadData();
+  }
+
+  function setStatus(online, count) {
+    const badge = document.getElementById("statusBadge");
+    if (online) {
+      badge.className = "status-badge online";
+      badge.textContent = "🟢 En ligne (" + count + " vins)";
+    } else {
+      badge.className = "status-badge offline";
+      badge.textContent = "🟡 Liste locale (" + count + ")";
+    }
+  }
+
+  function callApi(paramsObj) {
+    return new Promise((resolve, reject) => {
+      if (!scriptUrl) return reject("No URL");
+      const query = Object.keys(paramsObj)
+        .map(k => encodeURIComponent(k) + "=" + encodeURIComponent(paramsObj[k]))
+        .join("&");
+      const fullUrl = scriptUrl + (scriptUrl.includes("?") ? "&" : "?") + query;
+
+      fetch(fullUrl, { method: "GET", redirect: "follow" })
+        .then(r => r.json())
+        .then(data => resolve(data))
+        .catch(() => {
+          const cbName = "jsonp_cb_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+          window[cbName] = function(data) {
+            delete window[cbName];
+            script.remove();
+            resolve(data);
+          };
+          const script = document.createElement("script");
+          script.src = fullUrl + "&callback=" + cbName;
+          script.onerror = () => {
+            delete window[cbName];
+            script.remove();
+            reject("JSONP error");
+          };
+          document.body.appendChild(script);
+        });
+    });
+  }
+
+  function normalizeItems(rawItems) {
+    if (!Array.isArray(rawItems)) return [];
+    return rawItems
+      .filter(it => it && (it.nom || it.titre))
+      .map((it, idx) => {
+        const st = String(it.statut || it.status || "").toLowerCase();
+        const isDone = st.includes("deguste") && !st.includes("a deguster") && !st.includes("à deguster") && !st.includes("à déguster");
+        return {
+          id: String(it.id || idx + 1),
+          nom: String(it.nom || it.titre || "").trim(),
+          region: String(it.region || "France").trim(),
+          couleur: String(it.couleur || "Rouge").trim(),
+          cepages: String(it.cepages || "").trim(),
+          accords: String(it.accords || "").trim(),
+          statut: isDone ? "Deguste" : "A deguster",
+          note: Number(it.note) || 0,
+          similaires: String(it.similaires || "").trim(),
+          millesime: it.millesime || it.annee || ""
+        };
+      });
+  }
+
+  function loadData() {
+    if (!scriptUrl) {
+      document.getElementById("configPanel").classList.add("open");
+      setStatus(false, wines.length);
+      renderWines();
+      return;
+    }
+    callApi({ action: "get" })
+      .then(res => {
+        if (res && res.status === "ok" && Array.isArray(res.items)) {
+          wines = normalizeItems(res.items);
+          setStatus(true, wines.length);
+          renderWines();
+        } else {
+          setStatus(false, wines.length);
+          renderWines();
+        }
+      })
+      .catch(() => {
+        setStatus(false, wines.length);
+        renderWines();
+      });
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.getElementById("tabToTaste").classList.toggle("active", tab === "A deguster");
+    document.getElementById("tabTasted").classList.toggle("active", tab === "Deguste");
+    renderWines();
+  }
+
+  function rateWine(id, nom, newNote) {
+    const item = wines.find(w => w.id === String(id) || w.nom === nom);
+    if (item) {
+      item.note = item.note === newNote ? 0 : newNote;
+      renderWines();
+      if (scriptUrl) {
+        callApi({ action: "update", id: item.id, nom: item.nom, note: item.note })
+          .then(() => showToast("Note enregistrée : " + item.note + "/5"))
+          .catch(() => showToast("Sauvegardé localement"));
+      }
+    }
+  }
+
+  function toggleTastedStatus(id, nom) {
+    const item = wines.find(w => w.id === String(id) || w.nom === nom);
+    if (item) {
+      item.statut = item.statut === "Deguste" ? "A deguster" : "Deguste";
+      renderWines();
+      if (scriptUrl) {
+        callApi({ action: "update", id: item.id, nom: item.nom, statut: item.statut })
+          .then(() => showToast(item.statut === "Deguste" ? "Déplacé dans Déjà dégusté 🥂" : "Remis en cave 🍾"))
+          .catch(() => showToast("Statut modifié localement"));
+      }
+    }
+  }
+
+  function discoverSimilar() {
+    if (!scriptUrl) {
+      showToast("Connectez d'abord votre Google Sheet via ⚙️");
+      toggleConfig();
+      return;
+    }
+    const btn = document.getElementById("btnDiscover");
+    btn.disabled = true;
+    btn.textContent = "⏳ Recherche en cours...";
+    callApi({ action: "discover" })
+      .then(res => {
+        btn.disabled = false;
+        btn.textContent = "✨ Relancer 20 similaires";
+        if (res && res.status === "ok") {
+          wines = normalizeItems(res.items);
+          setStatus(true, wines.length);
+          renderWines();
+          showToast("✨ " + (res.added || 0) + " nouveaux vins ajoutés !");
+        }
+      })
+      .catch(() => {
+        btn.disabled = false;
+        btn.textContent = "✨ Relancer 20 similaires";
+        showToast("Erreur lors de la recherche");
+      });
+  }
+
+  function submitNewWine() {
+    const nom = document.getElementById("newNom").value.trim();
+    const region = document.getElementById("newRegion").value.trim() || "France";
+    const couleur = document.getElementById("newCouleur").value;
+    const cepages = document.getElementById("newCepages").value.trim();
+    const accords = document.getElementById("newAccords").value.trim();
+    const millesime = document.getElementById("newMillesime").value.trim();
+
+    if (!nom) {
+      showToast("Veuillez saisir une appellation ou un nom");
+      return;
+    }
+
+    const newItem = {
+      id: String(Date.now()),
+      nom, region, couleur, cepages, accords, statut: "A deguster", note: 0, similaires: "Ajout manuel", millesime
+    };
+    wines.unshift(newItem);
+    document.getElementById("newNom").value = "";
+    document.getElementById("addModal").classList.remove("open");
+    renderWines();
+
+    if (scriptUrl) {
+      callApi({ action: "add", nom, region, couleur, cepages, accords, millesime, statut: "A deguster" })
+        .then(res => {
+          if (res && res.items) wines = normalizeItems(res.items);
+          setStatus(true, wines.length);
+          renderWines();
+          showToast("Vin ajouté au Google Sheet !");
+        });
+    }
+  }
+
+  function getAffinityScore(wine) {
+    const favRegions = new Set();
+    const favCepages = new Set();
+    wines.filter(w => w.note >= 4).forEach(w => {
+      favRegions.add(w.region.toLowerCase());
+      w.cepages.split(",").forEach(c => favCepages.add(c.trim().toLowerCase()));
+    });
+    let score = 0;
+    if (favRegions.has(wine.region.toLowerCase())) score += 2;
+    wine.cepages.split(",").forEach(c => {
+      if (favCepages.has(c.trim().toLowerCase())) score += 2;
+    });
+    return score;
+  }
+
+  function renderWines() {
+    const toTasteCount = wines.filter(w => w.statut !== "Deguste").length;
+    const tastedCount = wines.filter(w => w.statut === "Deguste").length;
+    document.getElementById("countToTaste").textContent = toTasteCount;
+    document.getElementById("countTasted").textContent = tastedCount;
+
+    const search = document.getElementById("searchInput").value.toLowerCase().trim();
+    const colorF = document.getElementById("colorFilter").value.toLowerCase();
+    const regionF = document.getElementById("regionFilter").value.toLowerCase();
+    const sortBy = document.getElementById("sortFilter").value;
+
+    let filtered = wines.filter(w => {
+      const matchTab = currentTab === "Deguste" ? w.statut === "Deguste" : w.statut !== "Deguste";
+      if (!matchTab) return false;
+      if (search && !w.nom.toLowerCase().includes(search) && !w.region.toLowerCase().includes(search) && !w.cepages.toLowerCase().includes(search) && !w.accords.toLowerCase().includes(search)) return false;
+      if (colorF && !w.couleur.toLowerCase().includes(colorF)) return false;
+      if (regionF) {
+        if (regionF === "italie") {
+          if (!w.region.toLowerCase().includes("italie") && !w.region.toLowerCase().includes("espagne") && !w.region.toLowerCase().includes("argentine")) return false;
+        } else if (!w.region.toLowerCase().includes(regionF)) {
+          return false;
+        }
+      }
+      return true;
+    });
+
+    if (sortBy === "affinity") {
+      filtered.sort((a, b) => getAffinityScore(b) - getAffinityScore(a));
+    } else if (sortBy === "note") {
+      filtered.sort((a, b) => b.note - a.note);
+    } else if (sortBy === "alpha") {
+      filtered.sort((a, b) => a.nom.localeCompare(b.nom));
+    } else if (sortBy === "recent") {
+      filtered.sort((a, b) => Number(b.id) - Number(a.id));
+    }
+
+    const grid = document.getElementById("winesGrid");
+    grid.innerHTML = "";
+
+    filtered.forEach(wine => {
+      const starsHtml = [1, 2, 3, 4, 5].map(n =>
+        `<span class="star ${wine.note >= n ? 'filled' : ''}" onclick="rateWine('${wine.id}', '${wine.nom.replace(/'/g, "\'")}', ${n})">★</span>`
+      ).join("");
+
+      const colorLower = wine.couleur.toLowerCase();
+      const colorClass = colorLower.includes("blanc") ? "blanc" : (colorLower.includes("rosé") ? "rose" : "");
+      const cepagesHtml = wine.cepages ? wine.cepages.split(",").map(c => `<span class="tag cepage">${c.trim()}</span>`).join("") : "";
+      const vivinoUrl = "https://www.vivino.com/search/wines?q=" + encodeURIComponent(wine.nom + " " + wine.region);
+
+      const card = document.createElement("div");
+      card.className = "wine-card";
+      card.innerHTML = `
+        <div>
+          <div class="wine-header">
+            <div>
+              <div class="wine-title">${wine.nom}</div>
+              <div class="wine-region">📍 ${wine.region}</div>
+            </div>
+            ${wine.millesime ? `<span class="wine-year">${wine.millesime}</span>` : ""}
+          </div>
+          <div class="tags" style="margin-top:8px;">
+            <span class="tag ${colorClass}">${wine.couleur}</span>
+            ${cepagesHtml}
+          </div>
+          ${wine.accords ? `<div class="accords-box" style="margin-top:8px;">🍽️ <strong>Accords :</strong> ${wine.accords}</div>` : ""}
+          ${wine.similaires ? `<div class="similar-box">💡 ${wine.similaires}</div>` : ""}
+        </div>
+        <div class="card-actions">
+          <div class="stars">${starsHtml}</div>
+          <div class="action-btns">
+            <a href="${vivinoUrl}" target="_blank" class="btn-link" title="Voir notes et prix sur Vivino">🍷 Vivino</a>
+            <button class="btn-status ${wine.statut === 'Deguste' ? 'done' : ''}" onclick="toggleTastedStatus('${wine.id}', '${wine.nom.replace(/'/g, "\'")}')">
+              ${wine.statut === "Deguste" ? "🥂 Dégusté" : "🍾 Marquer bu"}
+            </button>
+          </div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function exportCSV() {
+    const rows = [["Nom", "Region", "Couleur", "Cepages", "Accords", "Statut", "Note", "Millesime"]];
+    wines.forEach(w => {
+      rows.push([w.nom, w.region, w.couleur, w.cepages, w.accords, w.statut, w.note, w.millesime]);
+    });
+    const csvContent = "﻿" + rows.map(r => r.map(v => '"' + String(v || "").replace(/"/g, '""') + '"').join(";")).join("
+");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "matrice_vins_cave.csv";
+    a.click();
+  }
+
+  loadData();
+</script>
+</body>
+</html>

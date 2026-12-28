@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Matrice Livres & Romans VF</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #263349;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --green: #10b981;
+      --red: #ef4444;
+      --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; max-width: 1200px; margin: 0 auto; padding-bottom: 60px; }
+
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; background: var(--card); padding: 14px; border-radius: 14px; border: 1px solid var(--border); }
+    .header-left { display: flex; align-items: center; gap: 10px; }
+    .btn-home { background: #334155; color: #fff; text-decoration: none; padding: 8px 12px; border-radius: 10px; font-size: 0.88rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; border: 1px solid #475569; }
+    .btn-home:hover { background: #475569; }
+    h1 { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .status-badge { padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; background: #334155; color: #cbd5e1; display: inline-flex; align-items: center; gap: 6px; }
+    .status-badge.online { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .status-badge.offline { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+
+    button { cursor: pointer; border: none; border-radius: 10px; padding: 8px 13px; font-size: 0.88rem; font-weight: 600; transition: 0.15s; }
+    .btn-icon { background: #334155; color: var(--text); padding: 8px 11px; }
+    .btn-icon:hover { background: #475569; }
+    .btn-discover { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; }
+    .btn-discover:hover { opacity: 0.92; }
+    .btn-discover:disabled { opacity: 0.5; cursor: wait; }
+
+    .config-panel { background: var(--card); border: 1px solid var(--accent); padding: 14px; border-radius: 12px; margin-bottom: 16px; display: none; }
+    .config-panel.open { display: block; }
+    .config-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .config-row input { flex: 1; min-width: 240px; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: #fff; font-size: 0.88rem; }
+    .btn-primary { background: var(--blue); color: #fff; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab { flex: 1; min-width: 140px; padding: 11px; border-radius: 12px; background: var(--card); color: var(--muted); border: 1px solid var(--border); text-align: center; font-weight: 700; }
+    .tab.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 16px; background: var(--card); padding: 12px; border-radius: 12px; border: 1px solid var(--border); }
+    .filters input, .filters select { width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 0.9rem; }
+
+    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .btn-secondary { background: #334155; color: #e2e8f0; font-size: 0.84rem; }
+    .btn-secondary:hover { background: #475569; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+    .book-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; transition: 0.15s; }
+    .book-card:hover { border-color: #475569; background: var(--card-hover); }
+    .book-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .book-title { font-size: 1.05rem; font-weight: 700; color: #fff; line-height: 1.3; }
+    .book-author { font-size: 0.86rem; color: #fbbf24; font-weight: 600; margin-top: 2px; }
+    .book-year { font-size: 0.78rem; background: #0f172a; padding: 3px 8px; border-radius: 6px; color: var(--muted); white-space: nowrap; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tag { font-size: 0.76rem; padding: 3px 8px; border-radius: 6px; background: rgba(59, 130, 246, 0.15); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .tag.format { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.3); }
+
+    .similar-box { font-size: 0.8rem; color: var(--muted); background: rgba(15, 23, 42, 0.6); padding: 7px 10px; border-radius: 8px; }
+
+    .card-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+    .stars { display: inline-flex; gap: 2px; }
+    .star { font-size: 1.25rem; cursor: pointer; color: #475569; user-select: none; }
+    .star.filled { color: #f59e0b; }
+
+    .action-btns { display: flex; gap: 6px; align-items: center; }
+    .btn-status { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; background: #334155; color: #fff; }
+    .btn-status.done { background: var(--green); color: #064e3b; }
+    .btn-link { text-decoration: none; background: #0f172a; color: #cbd5e1; padding: 6px 9px; border-radius: 8px; font-size: 0.78rem; border: 1px solid var(--border); }
+    .btn-link:hover { border-color: var(--accent); color: #fff; }
+
+    .add-modal { background: var(--card); border: 1px solid var(--border); padding: 14px; border-radius: 12px; margin-bottom: 16px; display: none; }
+    .add-modal.open { display: block; }
+    .add-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-top: 10px; }
+    .add-grid input, .add-grid select { padding: 9px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: #fff; }
+
+    .toast { position: fixed; bottom: 18px; right: 18px; background: #1e293b; color: #fff; border: 1px solid var(--accent); padding: 11px 16px; border-radius: 10px; font-size: 0.88rem; box-shadow: 0 10px 25px rgba(0,0,0,0.5); z-index: 999; display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <a href="index.html" class="btn-home">🏠 Accueil</a>
+    <h1>📚 Livres & Romans VF</h1>
+  </div>
+  <div class="header-right">
+    <span id="statusBadge" class="status-badge offline">🟡 Hors-ligne</span>
+    <button class="btn-discover" id="btnDiscover" onclick="discoverSimilar()">✨ Relancer 20 similaires</button>
+    <button class="btn-icon" onclick="loadData()" title="Actualiser">🔄</button>
+    <button class="btn-icon" onclick="toggleConfig()" title="Configuration Google Sheets">⚙️</button>
+  </div>
+</header>
+
+<div id="configPanel" class="config-panel">
+  <strong>Connexion Google Apps Script (URL /exec) :</strong>
+  <div class="config-row">
+    <input type="text" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+    <button class="btn-primary" onclick="saveConfig()">Connecter</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" id="tabToRead" onclick="switchTab('A lire')">📖 Propositions & À lire (<span id="countToRead">0</span>)</button>
+  <button class="tab" id="tabRead" onclick="switchTab('Deja lu')">✅ Déjà lu (<span id="countRead">0</span>)</button>
+</div>
+
+<div class="filters">
+  <input type="text" id="searchInput" placeholder="🔍 Titre, auteur, thème..." oninput="renderBooks()" />
+  <select id="genreFilter" onchange="renderBooks()">
+    <option value="">Tous les genres</option>
+    <option value="Science-Fiction">Science-Fiction / Dystopie</option>
+    <option value="Fantasy">Fantasy / Mythologie</option>
+    <option value="Thriller">Thriller / Polar</option>
+    <option value="Classique">Classique</option>
+    <option value="Contemporain">Contemporain / Drame</option>
+    <option value="Horreur">Horreur / Fantastique</option>
+    <option value="Essai">Essai / Histoire</option>
+  </select>
+  <select id="formatFilter" onchange="renderBooks()">
+    <option value="">Tous les formats</option>
+    <option value="Papier">Papier / Broché</option>
+    <option value="Poche">Format Poche</option>
+    <option value="Ebook">Ebook / Kindle / Kobo</option>
+    <option value="Audible">Livre Audio (Audible)</option>
+  </select>
+  <select id="sortFilter" onchange="renderBooks()">
+    <option value="affinity">Tri : Affinité avec mes coups de cœur</option>
+    <option value="note">Tri : Mes meilleures notes</option>
+    <option value="alpha">Tri : Alphabétique (A-Z)</option>
+    <option value="recent">Tri : Ajouts récents</option>
+  </select>
+</div>
+
+<div class="toolbar">
+  <button class="btn-secondary" onclick="toggleAddModal()">➕ Ajouter un livre manuellement</button>
+  <div style="display:flex; gap:8px;">
+    <button class="btn-secondary" onclick="exportCSV()">📥 Exporter CSV / Excel</button>
+  </div>
+</div>
+
+<div id="addModal" class="add-modal">
+  <strong>Ajouter un nouveau livre à la matrice :</strong>
+  <div class="add-grid">
+    <input type="text" id="newTitre" placeholder="Titre du livre *" />
+    <input type="text" id="newAuteur" placeholder="Auteur *" />
+    <input type="text" id="newGenre" placeholder="Genre (ex: Thriller, Fantasy)" />
+    <input type="text" id="newFormats" placeholder="Formats (ex: Poche, Ebook)" value="Papier, Poche, Ebook" />
+    <select id="newStatut">
+      <option value="A lire">À lire</option>
+      <option value="Deja lu">Déjà lu</option>
+    </select>
+    <button class="btn-primary" onclick="submitNewBook()">Enregistrer</button>
+  </div>
+</div>
+
+<div id="booksGrid" class="grid"></div>
+<div id="toast" class="toast"></div>
+
+<script>
+  let scriptUrl = "https://script.google.com/macros/s/AKfycbxpNJbd0LK9fqYl6GjYnAudNkiHNjzEkzZiWZivLT50JDQBg13y8wP-mYkj-WJPDoi4/exec";
+  try {
+    const saved = localStorage.getItem("matrice_livres_url");
+    if (saved) scriptUrl = saved;
+  } catch (e) {}
+
+  let currentTab = "A lire";
+  let books = [
+    { id: "1", titre: "Dune", auteur: "Frank Herbert", genre: "Science-Fiction, Space Opera", formats: "Papier, Poche, Ebook, Audible", statut: "A lire", note: 0, similaires: "Fondation, Hyperion", annee: 1965 },
+    { id: "2", titre: "Le Problème à trois corps", auteur: "Liu Cixin", genre: "Science-Fiction, Hard SF", formats: "Papier, Poche, Ebook, Audible", statut: "A lire", note: 0, similaires: "Dune, Projet Dernière Chance", annee: 2008 },
+    { id: "3", titre: "Projet Dernière Chance", auteur: "Andy Weir", genre: "Science-Fiction, Thriller", formats: "Papier, Poche, Ebook, Audible", statut: "A lire", note: 0, similaires: "Seul sur Mars", annee: 2021 },
+    { id: "4", titre: "L'Assassin Royal : L'Apprenti Assassin", auteur: "Robin Hobb", genre: "Fantasy, Aventure", formats: "Papier, Poche, Ebook, Audible", statut: "A lire", note: 0, similaires: "Le Nom du Vent", annee: 1995 },
+    { id: "5", titre: "La Vérité sur l'Affaire Harry Quebert", auteur: "Joël Dicker", genre: "Thriller, Polar", formats: "Papier, Poche, Ebook, Audible", statut: "A lire", note: 0, similaires: "Millénium", annee: 2012 },
+    { id: "6", titre: "Le Comte de Monte-Cristo", auteur: "Alexandre Dumas", genre: "Classique, Aventure", formats: "Papier, Poche, Ebook, Audible", statut: "A lire", note: 0, similaires: "Les Trois Mousquetaires", annee: 1844 }
+  ];
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.style.display = "block";
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 3500);
+  }
+
+  function toggleConfig() {
+    const p = document.getElementById("configPanel");
+    p.classList.toggle("open");
+    document.getElementById("scriptUrlInput").value = scriptUrl;
+  }
+
+  function toggleAddModal() {
+    document.getElementById("addModal").classList.toggle("open");
+  }
+
+  function saveConfig() {
+    const val = document.getElementById("scriptUrlInput").value.trim();
+    if (!val) return;
+    scriptUrl = val;
+    try { localStorage.setItem("matrice_livres_url", scriptUrl); } catch (e) {}
+    document.getElementById("configPanel").classList.remove("open");
+    loadData();
+  }
+
+  function setStatus(online, count) {
+    const badge = document.getElementById("statusBadge");
+    if (online) {
+      badge.className = "status-badge online";
+      badge.textContent = "🟢 En ligne (" + count + " livres)";
+    } else {
+      badge.className = "status-badge offline";
+      badge.textContent = "🟡 Liste locale (" + count + ")";
+    }
+  }
+
+  function callApi(paramsObj) {
+    return new Promise((resolve, reject) => {
+      if (!scriptUrl) return reject("No URL");
+      const query = Object.keys(paramsObj)
+        .map(k => encodeURIComponent(k) + "=" + encodeURIComponent(paramsObj[k]))
+        .join("&");
+      const fullUrl = scriptUrl + (scriptUrl.includes("?") ? "&" : "?") + query;
+
+      fetch(fullUrl, { method: "GET", redirect: "follow" })
+        .then(r => r.json())
+        .then(data => resolve(data))
+        .catch(() => {
+          const cbName = "jsonp_cb_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+          window[cbName] = function(data) {
+            delete window[cbName];
+            script.remove();
+            resolve(data);
+          };
+          const script = document.createElement("script");
+          script.src = fullUrl + "&callback=" + cbName;
+          script.onerror = () => {
+            delete window[cbName];
+            script.remove();
+            reject("JSONP error");
+          };
+          document.body.appendChild(script);
+        });
+    });
+  }
+
+  function normalizeItems(rawItems) {
+    if (!Array.isArray(rawItems)) return [];
+    return rawItems
+      .filter(it => it && (it.titre || it.title))
+      .map((it, idx) => ({
+        id: String(it.id || idx + 1),
+        titre: String(it.titre || it.title || "").trim(),
+        auteur: String(it.auteur || it.author || "Auteur inconnu").trim(),
+        genre: String(it.genre || "Roman").trim(),
+        formats: String(it.formats || it.plateformes || "Papier, Ebook").trim(),
+        statut: (String(it.statut || it.status || "").toLowerCase().includes("lu") && !String(it.statut || it.status || "").toLowerCase().includes("a lire") && !String(it.statut || it.status || "").toLowerCase().includes("à lire")) ? "Deja lu" : "A lire",
+        note: Number(it.note) || 0,
+        similaires: String(it.similaires || it.similars || "").trim(),
+        annee: it.annee || it.year || ""
+      }));
+  }
+
+  function loadData() {
+    if (!scriptUrl) {
+      document.getElementById("configPanel").classList.add("open");
+      setStatus(false, books.length);
+      renderBooks();
+      return;
+    }
+    callApi({ action: "get" })
+      .then(res => {
+        if (res && res.status === "ok" && Array.isArray(res.items)) {
+          books = normalizeItems(res.items);
+          setStatus(true, books.length);
+          renderBooks();
+        } else {
+          setStatus(false, books.length);
+          renderBooks();
+        }
+      })
+      .catch(() => {
+        setStatus(false, books.length);
+        renderBooks();
+      });
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.getElementById("tabToRead").classList.toggle("active", tab === "A lire");
+    document.getElementById("tabRead").classList.toggle("active", tab === "Deja lu");
+    renderBooks();
+  }
+
+  function rateBook(id, titre, newNote) {
+    const item = books.find(b => b.id === String(id) || b.titre === titre);
+    if (item) {
+      item.note = item.note === newNote ? 0 : newNote;
+      renderBooks();
+      if (scriptUrl) {
+        callApi({ action: "update", id: item.id, titre: item.titre, note: item.note })
+          .then(() => showToast("Note enregistrée : " + item.note + "/5"))
+          .catch(() => showToast("Sauvegardé localement"));
+      }
+    }
+  }
+
+  function toggleReadStatus(id, titre) {
+    const item = books.find(b => b.id === String(id) || b.titre === titre);
+    if (item) {
+      item.statut = item.statut === "Deja lu" ? "A lire" : "Deja lu";
+      renderBooks();
+      if (scriptUrl) {
+        callApi({ action: "update", id: item.id, titre: item.titre, statut: item.statut })
+          .then(() => showToast(item.statut === "Deja lu" ? "Déplacé dans Déjà lu ✅" : "Remis dans À lire 📖"))
+          .catch(() => showToast("Statut modifié localement"));
+      }
+    }
+  }
+
+  function discoverSimilar() {
+    if (!scriptUrl) {
+      showToast("Connectez d'abord votre Google Sheet via ⚙️");
+      toggleConfig();
+      return;
+    }
+    const btn = document.getElementById("btnDiscover");
+    btn.disabled = true;
+    btn.textContent = "⏳ Recherche en cours...";
+    callApi({ action: "discover" })
+      .then(res => {
+        btn.disabled = false;
+        btn.textContent = "✨ Relancer 20 similaires";
+        if (res && res.status === "ok") {
+          books = normalizeItems(res.items);
+          setStatus(true, books.length);
+          renderBooks();
+          showToast("✨ " + (res.added || 0) + " nouveaux livres ajoutés !");
+        }
+      })
+      .catch(() => {
+        btn.disabled = false;
+        btn.textContent = "✨ Relancer 20 similaires";
+        showToast("Erreur lors de la recherche");
+      });
+  }
+
+  function submitNewBook() {
+    const titre = document.getElementById("newTitre").value.trim();
+    const auteur = document.getElementById("newAuteur").value.trim() || "Auteur inconnu";
+    const genre = document.getElementById("newGenre").value.trim() || "Roman";
+    const formats = document.getElementById("newFormats").value.trim() || "Papier, Ebook";
+    const statut = document.getElementById("newStatut").value;
+
+    if (!titre) {
+      showToast("Veuillez saisir un titre");
+      return;
+    }
+
+    const newItem = {
+      id: String(Date.now()),
+      titre, auteur, genre, formats, statut, note: 0, similaires: "Ajout manuel", annee: ""
+    };
+    books.unshift(newItem);
+    document.getElementById("newTitre").value = "";
+    document.getElementById("newAuteur").value = "";
+    document.getElementById("addModal").classList.remove("open");
+    renderBooks();
+
+    if (scriptUrl) {
+      callApi({ action: "add", titre, auteur, genre, formats, statut })
+        .then(res => {
+          if (res && res.items) books = normalizeItems(res.items);
+          setStatus(true, books.length);
+          renderBooks();
+          showToast("Livre ajouté au Google Sheet !");
+        });
+    }
+  }
+
+  function getAffinityScore(book) {
+    const favGenres = new Set();
+    books.filter(b => b.note >= 4).forEach(b => {
+      b.genre.split(",").forEach(g => favGenres.add(g.trim().toLowerCase()));
+    });
+    let score = 0;
+    book.genre.split(",").forEach(g => {
+      if (favGenres.has(g.trim().toLowerCase())) score += 2;
+    });
+    if (book.similaires) score += 1;
+    return score;
+  }
+
+  function renderBooks() {
+    const toReadCount = books.filter(b => b.statut !== "Deja lu").length;
+    const readCount = books.filter(b => b.statut === "Deja lu").length;
+    document.getElementById("countToRead").textContent = toReadCount;
+    document.getElementById("countRead").textContent = readCount;
+
+    const search = document.getElementById("searchInput").value.toLowerCase().trim();
+    const genreF = document.getElementById("genreFilter").value.toLowerCase();
+    const formatF = document.getElementById("formatFilter").value.toLowerCase();
+    const sortBy = document.getElementById("sortFilter").value;
+
+    let filtered = books.filter(b => {
+      const matchTab = currentTab === "Deja lu" ? b.statut === "Deja lu" : b.statut !== "Deja lu";
+      if (!matchTab) return false;
+      if (search && !b.titre.toLowerCase().includes(search) && !b.auteur.toLowerCase().includes(search) && !b.genre.toLowerCase().includes(search)) return false;
+      if (genreF && !b.genre.toLowerCase().includes(genreF)) return false;
+      if (formatF && !b.formats.toLowerCase().includes(formatF)) return false;
+      return true;
+    });
+
+    if (sortBy === "affinity") {
+      filtered.sort((a, b) => getAffinityScore(b) - getAffinityScore(a));
+    } else if (sortBy === "note") {
+      filtered.sort((a, b) => b.note - a.note);
+    } else if (sortBy === "alpha") {
+      filtered.sort((a, b) => a.titre.localeCompare(b.titre));
+    } else if (sortBy === "recent") {
+      filtered.sort((a, b) => Number(b.id) - Number(a.id));
+    }
+
+    const grid = document.getElementById("booksGrid");
+    grid.innerHTML = "";
+
+    filtered.forEach(book => {
+      const starsHtml = [1, 2, 3, 4, 5].map(n =>
+        `<span class="star ${book.note >= n ? 'filled' : ''}" onclick="rateBook('${book.id}', '${book.titre.replace(/'/g, "\'")}', ${n})">★</span>`
+      ).join("");
+
+      const genresHtml = book.genre.split(",").map(g => `<span class="tag">${g.trim()}</span>`).join("");
+      const formatsHtml = book.formats.split(",").map(f => `<span class="tag format">${f.trim()}</span>`).join("");
+      const babelioUrl = "https://www.babelio.com/recherche.php?Recherche=" + encodeURIComponent(book.titre + " " + book.auteur);
+
+      const card = document.createElement("div");
+      card.className = "book-card";
+      card.innerHTML = `
+        <div>
+          <div class="book-header">
+            <div>
+              <div class="book-title">${book.titre}</div>
+              <div class="book-author">✍️ ${book.auteur}</div>
+            </div>
+            ${book.annee ? `<span class="book-year">${book.annee}</span>` : ""}
+          </div>
+          <div class="tags" style="margin-top:8px;">${genresHtml}${formatsHtml}</div>
+          ${book.similaires ? `<div class="similar-box" style="margin-top:8px;">💡 ${book.similaires}</div>` : ""}
+        </div>
+        <div class="card-actions">
+          <div class="stars">${starsHtml}</div>
+          <div class="action-btns">
+            <a href="${babelioUrl}" target="_blank" class="btn-link" title="Voir avis et résumé sur Babelio">📖 Babelio</a>
+            <button class="btn-status ${book.statut === 'Deja lu' ? 'done' : ''}" onclick="toggleReadStatus('${book.id}', '${book.titre.replace(/'/g, "\'")}')">
+              ${book.statut === "Deja lu" ? "✅ Déjà lu" : "📖 Marquer lu"}
+            </button>
+          </div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function exportCSV() {
+    const rows = [["Titre", "Auteur", "Genre", "Formats", "Statut", "Note", "Annee"]];
+    books.forEach(b => {
+      rows.push([b.titre, b.auteur, b.genre, b.formats, b.statut, b.note, b.annee]);
+    });
+    const csvContent = "﻿" + rows.map(r => r.map(v => '"' + String(v || "").replace(/"/g, '""') + '"').join(";")).join("
+");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "matrice_livres_vf.csv";
+    a.click();
+  }
+
+  loadData();
+</script>
+</body>
+</html>
