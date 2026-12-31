@@ -1,200 +1,422 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Matrice Jeux de Société VF</title>
-<style>
-  :root {
-    --bg: #0f172a;
-    --card: #1e293b;
-    --card-hover: #263349;
-    --border: #334155;
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --accent: #f59e0b;
-    --accent-hover: #d97706;
-    --green: #10b981;
-    --blue: #3b82f6;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-  body { background: var(--bg); color: var(--text); padding: 16px; max-width: 1400px; margin: 0 auto; }
-  header {
-    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-    padding: 14px 20px; display: flex; flex-wrap: wrap; justify-content: space-between;
-    align-items: center; gap: 12px; margin-bottom: 16px;
-  }
-  .header-left { display: flex; align-items: center; gap: 12px; }
-  .btn-home {
-    background: #334155; color: var(--text); text-decoration: none; padding: 8px 14px;
-    border-radius: 10px; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; gap: 6px;
-  }
-  .btn-home:hover { background: #475569; }
-  h1 { font-size: 20px; display: flex; align-items: center; gap: 8px; }
-  .header-right { display: flex; align-items: center; gap: 8px; }
-  .status-pill {
-    padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
-    background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3);
-  }
-  .status-pill.offline {
-    background: rgba(245, 158, 11, 0.15); color: #fbbf24; border-color: rgba(245, 158, 11, 0.3);
-  }
-  .icon-btn {
-    background: #334155; border: 1px solid var(--border); color: var(--text);
-    width: 36px; height: 36px; border-radius: 10px; cursor: pointer; font-size: 16px;
-  }
-  .icon-btn:hover { background: #475569; }
-  .config-panel {
-    display: none; background: var(--card); border: 1px solid var(--border);
-    border-radius: 12px; padding: 14px; margin-bottom: 16px; gap: 8px; flex-wrap: wrap;
-  }
-  .config-panel.open { display: flex; }
-  .config-panel input {
-    flex: 1; min-width: 240px; padding: 10px; border-radius: 8px;
-    border: 1px solid var(--border); background: var(--bg); color: var(--text);
-  }
-  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
-  .tab-btn {
-    background: var(--card); border: 1px solid var(--border); color: var(--text);
-    padding: 12px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer;
-    transition: 0.15s;
-  }
-  .tab-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
-  .filters {
-    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px;
-  }
-  @media (max-width: 850px) {
-    .filters { grid-template-columns: 1fr; }
-    .tabs { grid-template-columns: 1fr; }
-  }
-  input, select {
-    background: var(--card); border: 1px solid var(--border); color: var(--text);
-    padding: 10px 12px; border-radius: 10px; font-size: 14px; outline: none;
-  }
-  .toolbar {
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-    gap: 10px; margin-bottom: 16px;
-  }
-  .toolbar-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-  .btn-primary {
-    background: var(--accent); color: #0f172a; border: none; padding: 10px 16px;
-    border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer;
-  }
-  .btn-primary:hover { background: var(--accent-hover); }
-  .btn-secondary {
-    background: var(--card); color: var(--text); border: 1px solid var(--border);
-    padding: 10px 14px; border-radius: 10px; font-weight: 600; font-size: 14px; cursor: pointer;
-  }
-  .btn-secondary:hover { background: var(--card-hover); }
-  .toast {
-    display: none; background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981;
-    color: #6ee7b7; padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; font-weight: 600;
-  }
-  .grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px;
-  }
-  .card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-    padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
-  }
-  .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-  .card-title { font-size: 17px; font-weight: 700; color: #fff; }
-  .year-badge {
-    background: #334155; color: #cbd5e1; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 600;
-  }
-  .meta { font-size: 13px; color: var(--muted); line-height: 1.5; }
-  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-  .tag {
-    background: rgba(59, 130, 246, 0.15); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.3);
-    padding: 3px 8px; border-radius: 6px; font-size: 12px;
-  }
-  .stars { display: flex; gap: 4px; font-size: 20px; cursor: pointer; user-select: none; }
-  .star { color: #475569; }
-  .star.filled { color: #fbbf24; }
-  .card-actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; border-top: 1px solid var(--border); }
-  .btn-sm {
-    flex: 1; min-width: 90px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border);
-    background: #0f172a; color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
-    text-align: center; text-decoration: none;
-  }
-  .btn-sm:hover { background: #334155; }
-  .btn-sm.active-ludo { background: rgba(59, 130, 246, 0.25); border-color: #3b82f6; color: #93c5fd; }
-  .btn-sm.active-played { background: rgba(16, 185, 129, 0.25); border-color: #10b981; color: #6ee7b7; }
-  .empty-box {
-    grid-column: 1 / -1; background: var(--card); border: 1px dashed var(--border);
-    border-radius: 14px; padding: 36px 20px; text-align: center; color: var(--muted);
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🎲 Jeux de Société VF - Matrice & Ludothèque</title>
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #162032;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --green: #10b981;
+      --blue: #3b82f6;
+      --purple: #8b5cf6;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 14px; }
+    .container { max-width: 1280px; margin: 0 auto; }
+
+    /* Top Header */
+    .topbar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .btn-home {
+      background: #273549;
+      color: var(--text);
+      text-decoration: none;
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+    .btn-home:hover { background: #334155; }
+    .brand h1 { font-size: 1.2rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+    .status-group { display: flex; align-items: center; gap: 8px; }
+    .status-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .status-pill.offline {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+    .icon-btn {
+      background: #273549;
+      color: var(--text);
+      border: 1px solid var(--border);
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+    .icon-btn:hover { background: #334155; }
+
+    /* Toast / Notification */
+    .banner {
+      display: none;
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      color: #93c5fd;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .banner.show { display: flex; }
+    .banner.success {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
+    /* Config Drawer */
+    .config-panel {
+      display: none;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .config-panel.open { display: flex; }
+    .config-panel input {
+      flex: 1;
+      min-width: 240px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 720px) {
+      .tabs { grid-template-columns: 1fr; }
+    }
+    .tab-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 12px 14px;
+      border-radius: 11px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { border-color: #475569; color: var(--text); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0b1120;
+      border-color: var(--accent);
+    }
+
+    /* Filters */
+    .filters {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 900px) {
+      .filters { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px) {
+      .filters { grid-template-columns: 1fr; }
+    }
+    .filters input, .filters select {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .filters input:focus, .filters select:focus { border-color: var(--accent); }
+
+    /* Action Bar */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .count-label { color: var(--muted); font-size: 0.9rem; font-weight: 500; }
+    .action-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn-primary {
+      background: var(--accent);
+      color: #0b1120;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.15s;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+    .btn-secondary {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-secondary:hover { background: #273549; }
+
+    /* Grid & Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .card:hover { border-color: #475569; transform: translateY(-2px); }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .card-title { font-size: 1.08rem; font-weight: 700; line-height: 1.3; color: #fff; }
+    .year-badge {
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--muted);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .meta-line { font-size: 0.84rem; color: var(--muted); margin-top: 4px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      font-size: 0.76rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      background: rgba(59, 130, 246, 0.14);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.25);
+    }
+    .tag.players {
+      background: rgba(139, 92, 246, 0.14);
+      color: #c4b5fd;
+      border-color: rgba(139, 92, 246, 0.25);
+    }
+    .similars {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 8px 10px;
+      border-radius: 8px;
+      border-left: 3px solid var(--accent);
+    }
+
+    /* Stars */
+    .stars { display: flex; align-items: center; gap: 4px; }
+    .star {
+      font-size: 1.25rem;
+      cursor: pointer;
+      color: #475569;
+      transition: color 0.1s, transform 0.1s;
+      user-select: none;
+    }
+    .star.filled { color: #fbbf24; }
+    .star:hover { transform: scale(1.15); }
+    .note-text { font-size: 0.8rem; color: var(--muted); margin-left: 6px; }
+
+    /* Card Actions */
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(51, 65, 85, 0.7);
+    }
+    .btn-card {
+      padding: 7px 8px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #273549;
+      color: var(--text);
+      text-align: center;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .btn-card:hover { background: #334155; }
+    .btn-card.ludo { background: rgba(59, 130, 246, 0.18); border-color: rgba(59, 130, 246, 0.4); color: #93c5fd; }
+    .btn-card.played { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; }
+
+    /* Empty State */
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--panel);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      padding: 36px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .empty-state h3 { font-size: 1.15rem; color: #fff; }
+    .empty-state p { color: var(--muted); max-width: 520px; font-size: 0.92rem; line-height: 1.5; }
+  </style>
 </head>
 <body>
-
-<header>
-  <div class="header-left">
-    <a href="index.html" class="btn-home">🏠 Accueil</a>
-    <h1>🎲 Jeux de Société VF</h1>
+<div class="container">
+  <div class="topbar">
+    <div class="brand">
+      <a href="index.html" class="btn-home">🏠 Accueil</a>
+      <h1>🎲 Jeux de Société VF</h1>
+    </div>
+    <div class="status-group">
+      <span id="statusPill" class="status-pill">🟢 En ligne (25 titres)</span>
+      <button class="icon-btn" onclick="syncFromGoogle(true)" title="Synchroniser avec Google Sheets">🔄</button>
+      <button class="icon-btn" onclick="toggleConfig()" title="Paramètres URL Google Script">⚙️</button>
+    </div>
   </div>
-  <div class="header-right">
-    <span id="statusPill" class="status-pill">🟢 En ligne (25 titres)</span>
-    <button class="icon-btn" onclick="syncFromGoogle()" title="Synchroniser">🔄</button>
-    <button class="icon-btn" onclick="toggleConfig()" title="Configurer URL">⚙️</button>
+
+  <div id="banner" class="banner">
+    <span id="bannerText"></span>
+    <button onclick="hideBanner()" style="background:none;border:none;color:inherit;cursor:pointer;font-weight:bold;">✕</button>
   </div>
-</header>
 
-<div id="configPanel" class="config-panel">
-  <input type="text" id="urlInput" placeholder="URL Google Apps Script (/exec)">
-  <button class="btn-primary" onclick="saveUrl()">Connecter</button>
-</div>
-
-<div class="tabs">
-  <button id="tab-a_tester" class="tab-btn active" onclick="setTab('a_tester')">📋 Propositions & À tester (0)</button>
-  <button id="tab-ludotheque" class="tab-btn" onclick="setTab('ludotheque')">🏠 Dans ma ludothèque (0)</button>
-  <button id="tab-deja_joue" class="tab-btn" onclick="setTab('deja_joue')">✅ Déjà joué (0)</button>
-</div>
-
-<div class="filters">
-  <input type="text" id="searchInput" placeholder="🔍 Titre, auteur, éditeur, similaire..." oninput="render()">
-  <select id="mechFilter" onchange="render()">
-    <option value="">Toutes les mécaniques</option>
-    <option value="Stratégie">Stratégie / Expert</option>
-    <option value="Familial">Familial</option>
-    <option value="Deckbuilding">Deckbuilding / Draft</option>
-    <option value="Placement">Placement de tuiles</option>
-    <option value="Coopération">Coopération / Enquête</option>
-    <option value="Ambiance">Ambiance</option>
-    <option value="Duel">Duel</option>
-  </select>
-  <select id="playersFilter" onchange="render()">
-    <option value="">Tous les joueurs</option>
-    <option value="1-">Solo (1+)</option>
-    <option value="2 joueurs">Duel (2 joueurs)</option>
-    <option value="4">Jusqu'à 4-5 joueurs</option>
-    <option value="6">Grand groupe (6+)</option>
-  </select>
-  <select id="sortSelect" onchange="render()">
-    <option value="pertinence">✨ Pertinence (selon mes notes)</option>
-    <option value="note">⭐ Ma note (5 → 0)</option>
-    <option value="annee">📅 Année (récent → ancien)</option>
-    <option value="titre">🔤 Alphabétique (A → Z)</option>
-  </select>
-</div>
-
-<div class="toolbar">
-  <div id="countLabel" style="color: var(--muted); font-size: 14px;">Affichage de 0 jeu</div>
-  <div class="toolbar-actions">
-    <button id="btnRelance" class="btn-primary" onclick="relancerSimilaires()">✨ Relancer 20 similaires (selon notes)</button>
-    <button class="btn-secondary" onclick="exportCSV()">📥 Exporter CSV</button>
+  <div id="configPanel" class="config-panel">
+    <input type="text" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+    <button class="btn-primary" onclick="saveScriptUrl()">Connecter</button>
   </div>
-</div>
 
-<div id="toast" class="toast"></div>
-<div id="grid" class="grid"></div>
+  <div class="tabs">
+    <button id="tab-prop" class="tab-btn active" onclick="switchTab('prop')">📋 Propositions &amp; À tester (<span id="count-prop">0</span>)</button>
+    <button id="tab-ludo" class="tab-btn" onclick="switchTab('ludo')">🏠 Dans ma ludothèque (<span id="count-ludo">0</span>)</button>
+    <button id="tab-done" class="tab-btn" onclick="switchTab('done')">✅ Déjà joué (<span id="count-done">0</span>)</button>
+  </div>
+
+  <div class="filters">
+    <input type="text" id="searchInput" placeholder="🔍 Titre, auteur, éditeur, similaire..." oninput="render()" />
+    <select id="mecaniqueFilter" onchange="render()">
+      <option value="">Toutes les mécaniques</option>
+      <option value="Familial">Familial</option>
+      <option value="Stratégie">Stratégie / Expert</option>
+      <option value="Deckbuilding">Deckbuilding / Pose d'ouvriers</option>
+      <option value="Placement">Placement de tuiles / Abstrait</option>
+      <option value="Coopération">Coopération / Enquête</option>
+      <option value="Ambiance">Ambiance / Déduction</option>
+      <option value="Draft">Draft / Collection</option>
+      <option value="Duel">Duel</option>
+    </select>
+    <select id="joueursFilter" onchange="render()">
+      <option value="">Tous les joueurs</option>
+      <option value="1-">Solo possible (1+)</option>
+      <option value="2">Duel / 2 joueurs</option>
+      <option value="4">3 à 4 joueurs</option>
+      <option value="5+">Grands groupes (5+)</option>
+    </select>
+    <select id="sortFilter" onchange="render()">
+      <option value="pertinence">✨ Pertinence (selon mes notes)</option>
+      <option value="note">⭐ Meilleures notes d'abord</option>
+      <option value="annee">📅 Plus récents d'abord</option>
+      <option value="alpha">🔤 Ordre alphabétique</option>
+    </select>
+  </div>
+
+  <div class="action-bar">
+    <span id="displayCount" class="count-label">Affichage de 0 jeu</span>
+    <div class="action-buttons">
+      <button id="btnRelance" class="btn-primary" onclick="relancerSimilaires()">✨ Relancer 20 similaires (selon notes)</button>
+      <button class="btn-secondary" onclick="exportCSV()">📥 Exporter CSV</button>
+    </div>
+  </div>
+
+  <div id="grid" class="grid"></div>
+</div>
 
 <script>
 const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyS2cprkq-jQFBb_8TDKQzDxmPD5e4CvNAQopEJzcgsI6EMPM1fk1_DEHVg_Cas64jtZg/exec";
-const STORAGE_KEY = "matrice_societe_v5_data";
-const URL_KEY = "matrice_societe_v5_url";
+const STORAGE_KEY = "matrice_societe_vf_v5";
+const URL_STORAGE_KEY = "matrice_societe_url_v5";
 
-const INITIAL_ITEMS = [
+const INITIAL_GAMES = [
   {"id":"1","titre":"7 Wonders Duel","editeur":"Antoine Bauza & Bruno Cathala","mecanique":"Duel, Draft, Civilisation","joueurs":"2 joueurs • 30 min","statut":"Deja joue","note":3,"similaires":"Splendor Duel, Patchwork","annee":2015},
   {"id":"2","titre":"Les Aventuriers du Rail : Europe","editeur":"Alan R. Moon / Days of Wonder","mecanique":"Familial, Collection, Réseau","joueurs":"2-5 joueurs • 45 min","statut":"Deja joue","note":3,"similaires":"Catan, Carcassonne","annee":2005},
   {"id":"3","titre":"Azul","editeur":"Michael Kiesling / Next Move","mecanique":"Abstrait, Placement de tuiles, Familial","joueurs":"2-4 joueurs • 35 min","statut":"Deja joue","note":5,"similaires":"Sagrada, Calico","annee":2017},
@@ -222,275 +444,393 @@ const INITIAL_ITEMS = [
   {"id":"25","titre":"Brass: Birmingham","editeur":"Gavan Brown & Martin Wallace / Funforge","mecanique":"Stratégie Expert, Économie, Réseau","joueurs":"2-4 joueurs • 120 min","statut":"Deja joue","note":4,"similaires":"Terraforming Mars, Scythe","annee":2018}
 ];
 
-const POOL_SUGGESTIONS = [
-  {"titre":"Wyrmspan","editeur":"Connie Vogelmann / Matagot","mecanique":"Stratégie, Gestion, Cartes","joueurs":"1-5 joueurs • 90 min","similaires":"Wingspan, Earth","annee":2024},
-  {"titre":"Earth","editeur":"Maxime Tardif / Lucky Duck","mecanique":"Stratégie, Gestion, Cartes, Nature","joueurs":"1-5 joueurs • 60 min","similaires":"Wingspan, Terraforming Mars","annee":2023},
-  {"titre":"Sagrada","editeur":"Adrian Adamescu / Matagot","mecanique":"Abstrait, Placement de tuiles, Dés, Familial","joueurs":"1-4 joueurs • 40 min","similaires":"Azul, Calico","annee":2017},
-  {"titre":"Calico","editeur":"Kevin Russ / Lucky Duck","mecanique":"Abstrait, Placement de tuiles, Familial","joueurs":"1-4 joueurs • 40 min","similaires":"Cascadia, Azul","annee":2020},
-  {"titre":"Everdell","editeur":"James A. Wilson / Matagot","mecanique":"Pose d'ouvriers, Gestion, Cartes, Familial+","joueurs":"1-4 joueurs • 80 min","similaires":"Wingspan, Les Ruines Perdues de Narak","annee":2018},
-  {"titre":"Clank! Catacombes","editeur":"Paul Dennen / Renegade","mecanique":"Deckbuilding, Aventure, Placement de tuiles","joueurs":"2-4 joueurs • 75 min","similaires":"Dune: Imperium, Les Ruines Perdues de Narak","annee":2022},
-  {"titre":"Splendor Duel","editeur":"Marc André & Bruno Cathala / Space Cowboys","mecanique":"Duel, Collection, Gestion","joueurs":"2 joueurs • 30 min","similaires":"Splendor, 7 Wonders Duel","annee":2022},
-  {"titre":"Patchwork","editeur":"Uwe Rosenberg / Funforge","mecanique":"Duel, Placement de tuiles, Abstrait","joueurs":"2 joueurs • 30 min","similaires":"7 Wonders Duel, Azul","annee":2014},
-  {"titre":"Century : La Route des Épices","editeur":"Emerson Matsuuchi / Plan B","mecanique":"Collection, Gestion, Familial","joueurs":"2-5 joueurs • 40 min","similaires":"Splendor, It's a Wonderful World","annee":2017},
-  {"titre":"Skyjo","editeur":"Alexander Bernhardt / Magilano","mecanique":"Ambiance, Cartes, Familial","joueurs":"2-8 joueurs • 30 min","similaires":"Trio, Love Letter","annee":2015},
-  {"titre":"Love Letter","editeur":"Seiji Kanai / Z-Man","mecanique":"Ambiance, Déduction, Cartes, Familial","joueurs":"2-6 joueurs • 20 min","similaires":"Trio, Citadelles","annee":2012},
-  {"titre":"Dorfromantik : Le Jeu de Société","editeur":"Michael Palm / Gigamic","mecanique":"Coopération, Placement de tuiles, Familial","joueurs":"1-6 joueurs • 45 min","similaires":"Cascadia, Carcassonne","annee":2022},
-  {"titre":"Mysterium","editeur":"Oleksandr Nevskiy / Libellud","mecanique":"Coopération, Enquête, Imagination, Ambiance","joueurs":"2-7 joueurs • 45 min","similaires":"Dixit, Unlock!","annee":2015},
-  {"titre":"EXIT : La Cabane Abandonnée","editeur":"Inka & Markus Brand / Iello","mecanique":"Escape Game, Coopération, Enquête","joueurs":"1-4 joueurs • 60 min","similaires":"Unlock!, MicroMacro","annee":2016},
-  {"titre":"Sherlock Holmes Détective Conseil","editeur":"Gary Grady / Space Cowboys","mecanique":"Enquête, Coopération, Narratif","joueurs":"1-8 joueurs • 90 min","similaires":"MicroMacro, Unlock!","annee":1981},
-  {"titre":"Top Ten","editeur":"Aurélien Picolet / Cocktail Games","mecanique":"Ambiance, Coopération, Imagination","joueurs":"4-9 joueurs • 30 min","similaires":"Just One, Codenames","annee":2020},
-  {"titre":"Great Western Trail (2e éd.)","editeur":"Alexander Pfister / Eggertspiele","mecanique":"Stratégie Expert, Deckbuilding, Gestion","joueurs":"1-4 joueurs • 120 min","similaires":"Brass: Birmingham, Ark Nova","annee":2021},
-  {"titre":"Dune: Imperium - Insurrection","editeur":"Paul Dennen / Lucky Duck","mecanique":"Deckbuilding, Pose d'ouvriers, Stratégie Expert","joueurs":"1-4 joueurs • 120 min","similaires":"Dune: Imperium, Terraforming Mars","annee":2023},
-  {"titre":"Sea Salt & Paper","editeur":"Bruno Cathala & Théo Rivière / Bombyx","mecanique":"Familial, Cartes, Collection, Stop ou encore","joueurs":"2-4 joueurs • 30 min","similaires":"Trio, Splendor","annee":2022},
-  {"titre":"Akropolis","editeur":"Jules Messaud / Gigamic","mecanique":"Placement de tuiles, Abstrait, Familial","joueurs":"2-4 joueurs • 25 min","similaires":"Cascadia, Harmonies","annee":2022},
-  {"titre":"Heat : Pedal to the Metal","editeur":"Asger Harding Granerud / Days of Wonder","mecanique":"Course, Gestion de main, Familial+","joueurs":"1-6 joueurs • 60 min","similaires":"7 Wonders, It's a Wonderful World","annee":2022},
-  {"titre":"Le Château Blanc","editeur":"Isra C. & Shei S. / Iello","mecanique":"Stratégie Expert, Dés, Pose d'ouvriers","joueurs":"1-4 joueurs • 80 min","similaires":"Brass: Birmingham, Les Ruines Perdues de Narak","annee":2023},
-  {"titre":"Forest Shuffle (Forêt Mixte)","editeur":"Kosch / Lookout Games","mecanique":"Cartes, Gestion, Nature, Familial+","joueurs":"2-5 joueurs • 60 min","similaires":"Wingspan, Earth","annee":2023},
-  {"titre":"Living Forest","editeur":"Aske Christiansen / Ludonaute","mecanique":"Deckbuilding, Stop ou encore, Familial+","joueurs":"2-4 joueurs • 40 min","similaires":"Les Ruines Perdues de Narak, Cascadia","annee":2021},
-  {"titre":"Orléans","editeur":"Reiner Stockhausen / Matagot","mecanique":"Bag-building, Stratégie Expert, Gestion","joueurs":"2-4 joueurs • 90 min","similaires":"Brass: Birmingham, Terraforming Mars","annee":2014},
-  {"titre":"Catan (Les Colons de Catane)","editeur":"Klaus Teuber / Kosmos","mecanique":"Familial, Gestion, Négociation, Dés","joueurs":"3-4 joueurs • 75 min","similaires":"Les Aventuriers du Rail, 7 Wonders","annee":1995},
-  {"titre":"Code Names Duo","editeur":"Vlaada Chvátil / Iello","mecanique":"Duel, Coopération, Association d'idées","joueurs":"2 joueurs • 15 min","similaires":"Codenames, Sky Team","annee":2017},
-  {"titre":"The Mind","editeur":"Wolfgang Warsch / Oya","mecanique":"Coopération, Ambiance, Cartes","joueurs":"2-4 joueurs • 20 min","similaires":"The Crew, Trio","annee":2018},
-  {"titre":"Bandido","editeur":"Martin Nedergaard Andersen / Helvetiq","mecanique":"Coopération, Placement de tuiles, Familial","joueurs":"1-4 joueurs • 15 min","similaires":"The Crew, Dorfromantik","annee":2016},
-  {"titre":"Citadelles","editeur":"Bruno Faidutti / Edge","mecanique":"Bluff, Draft, Rôles cachés, Familial+","joueurs":"2-8 joueurs • 45 min","similaires":"7 Wonders, Love Letter","annee":2000}
+const RECOMMENDATION_POOL = [
+  {titre:"Wyrmspan",editeur:"Connie Vogelmann / Matagot",mecanique:"Stratégie, Gestion, Cartes",joueurs:"1-5 joueurs • 90 min",similaires:"Recommandé via Wingspan (4★)",annee:2024},
+  {titre:"Earth",editeur:"Maxime Tardif / Lucky Duck",mecanique":"Stratégie, Gestion, Nature",joueurs:"1-5 joueurs • 75 min",similaires:"Recommandé via Wingspan & Ark Nova (5★)",annee:2023},
+  {titre:"Sagrada",editeur":"Daryl Andrews / Matagot",mecanique":"Abstrait, Placement de tuiles, Dés",joueurs:"1-4 joueurs • 40 min",similaires:"Recommandé via Azul (5★)",annee:2017},
+  {titre:"Calico",editeur":"Kevin Russ / Lucky Duck",mecanique":"Placement de tuiles, Familial, Abstrait",joueurs:"1-4 joueurs • 40 min",similaires:"Recommandé via Azul & Cascadia (5★)",annee":2020},
+  {titre:"Everdell",editeur":"James A. Wilson / Matagot",mecanique":"Pose d'ouvriers, Gestion, Cartes",joueurs:"1-4 joueurs • 80 min",similaires:"Recommandé via Narak & Wingspan (5★)",annee":2018},
+  {titre:"Century : La Route des Épices",editeur":"Emerson Matsuuchi / Plan B",mecanique":"Collection, Gestion, Familial",joueurs:"2-5 joueurs • 40 min",similaires:"Recommandé via Splendor (5★)",annee":2017},
+  {titre:"Clank! Catacombes",editeur":"Paul Dennen / Renegade",mecanique":"Deckbuilding, Aventure, Placement",joueurs:"2-4 joueurs • 75 min",similaires:"Recommandé via Narak (5★)",annee":2022},
+  {titre:"Akropolis",editeur":"Jules Messaud / Gigamic",mecanique":"Placement de tuiles, Familial, Abstrait",joueurs:"2-4 joueurs • 25 min",similaires:"Recommandé via Cascadia & Harmonies (5★)",annee":2022},
+  {titre:"Dorfromantik : Le Jeu de Société",editeur":"Michael Palm / Gigamic",mecanique":"Placement de tuiles, Coopération, Familial",joueurs:"1-6 joueurs • 45 min",similaires:"Recommandé via Cascadia (5★)",annee":2022},
+  {titre:"Splendor Duel",editeur":"Marc André & Bruno Cathala / Space Cowboys",mecanique":"Duel, Collection, Stratégie",joueurs:"2 joueurs • 30 min",similaires:"Recommandé via Splendor (5★)",annee":2022},
+  {titre:"Heat : Pedal to the Metal",editeur":"Asger Harding Granerud / Days of Wonder",mecanique":"Course, Gestion de main, Familial+",joueurs:"1-6 joueurs • 60 min",similaires:"Recommandé via 7 Wonders (5★)",annee":2022},
+  {titre:"Sea Salt & Paper",editeur":"Bruno Cathala & Théo Rivière / Bombyx",mecanique":"Cartes, Collection, Familial",joueurs:"2-4 joueurs • 25 min",similaires:"Recommandé via Trio (5★)",annee":2022},
+  {titre:"Love Letter",editeur":"Seiji Kanai / Z-Man Games",mecanique":"Ambiance, Déduction, Cartes",joueurs:"2-6 joueurs • 20 min",similaires:"Recommandé via Trio (5★)",annee":2012},
+  {titre:"Skyjo",editeur":"Alexander Bernhardt / Magilano",mecanique":"Ambiance, Familial, Cartes",joueurs:"2-8 joueurs • 30 min",similaires:"Recommandé via Trio (5★)",annee":2015},
+  {titre:"Forest Shuffle (Forêt Mixte)",editeur":"Kosch / Lookout Games",mecanique":"Cartes, Gestion, Nature",joueurs:"2-5 joueurs • 60 min",similaires:"Recommandé via Wingspan & Ark Nova (5★)",annee":2023},
+  {titre:"Revive",editeur":"Helge Meissner / Matagot",mecanique":"Stratégie Expert, Gestion, Exploration",joueurs:"1-4 joueurs • 120 min",similaires:"Recommandé via Terraforming Mars & Ark Nova (5★)",annee":2022},
+  {titre:"Great Western Trail (2e Éd.)",editeur":"Alexander Pfister / Eggertspiele",mecanique":"Stratégie Expert, Deckbuilding, Gestion",joueurs:"1-4 joueurs • 120 min",similaires:"Recommandé via Brass: Birmingham & Ark Nova (5★)",annee":2021},
+  {titre:"Project L",editeur":"Michal Mikeš / Boardcubator",mecanique":"Abstrait, Placement de tuiles, Gestion",joueurs:"1-4 joueurs • 30 min",similaires:"Recommandé via Azul & Splendor (5★)",annee":2020},
+  {titre:"Top Ten",editeur":"Aurélien Picolet / Cocktail Games",mecanique":"Ambiance, Coopération, Mots",joueurs:"4-9 joueurs • 30 min",similaires:"Recommandé via Codenames (4★)",annee":2020},
+  {titre:"Challengers!",editeur":"Johannes Krenner / Z-Man Games",mecanique":"Deckbuilding, Tournoi, Familial+",joueurs:"1-8 joueurs • 45 min",similaires:"Recommandé via 7 Wonders & Narak (5★)",annee":2022},
+  {titre:"Mysterium",editeur":"Oleksandr Nevskiy / Libellud",mecanique":"Coopération, Enquête, Imagination",joueurs:"2-7 joueurs • 45 min",similaires:"Recommandé via Unlock! & Codenames (4★)",annee":2015},
+  {titre:"White Castle",editeur":"Isra C. & Shei S. / Iello",mecanique":"Pose d'ouvriers, Dés, Stratégie Expert",joueurs:"1-4 joueurs • 80 min",similaires:"Recommandé via Narak & Brass: Birmingham (5★)",annee":2023},
+  {titre:"Patchwork",editeur":"Uwe Rosenberg / Funforge",mecanique":"Duel, Placement de tuiles, Abstrait",joueurs:"2 joueurs • 30 min",similaires:"Recommandé via Azul & Cascadia (5★)",annee":2014},
+  {titre:"The Vale of Eternity",editeur":"Eric Hong / Mandoo Games",mecanique":"Draft, Gestion, Cartes",joueurs:"2-4 joueurs • 40 min",similaires:"Recommandé via It's a Wonderful World (4★)",annee":2023},
+  {titre:"Dune : Imperium - Insurrection",editeur":"Paul Dennen / Lucky Duck",mecanique":"Deckbuilding, Pose d'ouvriers, Stratégie",joueurs:"1-4 joueurs • 120 min",similaires:"Recommandé via Narak & Terraforming Mars (5★)",annee":2023}
 ];
 
-let items = [];
-let currentTab = "a_tester";
+let games = [];
+let currentTab = "prop";
 let scriptUrl = DEFAULT_SCRIPT_URL;
 
-function normalizeStatus(raw) {
-  const s = String(raw || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
-  if (s.includes("ludotheque") || s.includes("possede")) return "ludotheque";
-  if (s.includes("deja") || s.includes("joue")) return "deja_joue";
-  return "a_tester";
+function safeGetStorage(key) {
+  try { return localStorage.getItem(key); } catch (e) { return null; }
+}
+function safeSetStorage(key, val) {
+  try { localStorage.setItem(key, val); } catch (e) {}
 }
 
-function loadLocal() {
-  try {
-    const savedUrl = localStorage.getItem(URL_KEY);
-    if (savedUrl && savedUrl.startsWith("https://script.google.com/")) scriptUrl = savedUrl;
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        items = parsed;
-        return;
-      }
-    }
-  } catch (e) {}
-  items = JSON.parse(JSON.stringify(INITIAL_ITEMS));
-  saveLocal();
+function normalizeStatus(rawStatus) {
+  const s = String(rawStatus || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+  if (s.includes("ludotheque") || s.includes("possede") || s.includes("collection") || s === "ludo") {
+    return "Dans ma ludotheque";
+  }
+  if (s.includes("deja") || s.includes("joue") || s.includes("vu") || s.includes("termine") || s === "done") {
+    return "Deja joue";
+  }
+  return "A tester";
 }
 
-function saveLocal() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-    localStorage.setItem(URL_KEY, scriptUrl);
-  } catch (e) {}
+function normalizeItem(raw, idx) {
+  return {
+    id: String(raw.id || raw.ID || (idx + 1)),
+    titre: String(raw.titre || raw.Titre || raw.title || raw.Title || raw.nom || "").trim(),
+    editeur: String(raw.editeur || raw.Editeur || raw.auteur || raw.Auteur || "Éditeur VF").trim(),
+    mecanique: String(raw.mecanique || raw.Mecanique || raw.genre || raw.Genre || "Stratégie").trim(),
+    joueurs: String(raw.joueurs || raw.Joueurs || "2-4 joueurs • 45 min").trim(),
+    statut: normalizeStatus(raw.statut || raw.Statut || raw.status || raw.Status),
+    note: Number(raw.note || raw.Note || 0) || 0,
+    similaires: String(raw.similaires || raw.Similaires || "").trim(),
+    annee: Number(raw.annee || raw.Annee || 2020) || 2020
+  };
 }
 
-function showToast(msg) {
-  const t = document.getElementById("toast");
+function showBanner(msg, isSuccess = false) {
+  const b = document.getElementById("banner");
+  const t = document.getElementById("bannerText");
   t.textContent = msg;
-  t.style.display = "block";
-  setTimeout(() => { t.style.display = "none"; }, 5000);
+  b.className = "banner show" + (isSuccess ? " success" : "");
+}
+function hideBanner() {
+  document.getElementById("banner").className = "banner";
+}
+
+function setStatusPill(online, count) {
+  const pill = document.getElementById("statusPill");
+  if (online) {
+    pill.className = "status-pill";
+    pill.textContent = `🟢 En ligne (${count} titres)`;
+  } else {
+    pill.className = "status-pill offline";
+    pill.textContent = `🟡 Liste locale (${count} titres)`;
+  }
 }
 
 function toggleConfig() {
   const p = document.getElementById("configPanel");
-  document.getElementById("urlInput").value = scriptUrl;
   p.classList.toggle("open");
+  document.getElementById("scriptUrlInput").value = scriptUrl;
 }
 
-function saveUrl() {
-  const val = document.getElementById("urlInput").value.trim();
-  if (val.startsWith("https://")) {
+function saveScriptUrl() {
+  const val = document.getElementById("scriptUrlInput").value.trim();
+  if (val && val.startsWith("http")) {
     scriptUrl = val;
-    saveLocal();
+    safeSetStorage(URL_STORAGE_KEY, scriptUrl);
     document.getElementById("configPanel").classList.remove("open");
-    syncFromGoogle();
+    syncFromGoogle(true);
   }
 }
 
-function setTab(tab) {
+function switchTab(tab) {
   currentTab = tab;
-  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
   document.getElementById("tab-" + tab).classList.add("active");
   render();
 }
 
-function jsonpRequest(params) {
-  return new Promise((resolve, reject) => {
-    const cbName = "cb_soc_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
-    const script = document.createElement("script");
-    const timer = setTimeout(() => {
-      delete window[cbName];
-      script.remove();
-      reject(new Error("Timeout"));
-    }, 12000);
-
-    window[cbName] = function(data) {
-      clearTimeout(timer);
-      delete window[cbName];
-      script.remove();
-      resolve(data);
-    };
-
-    const query = new URLSearchParams({ ...params, callback: cbName }).toString();
-    script.src = scriptUrl + (scriptUrl.includes("?") ? "&" : "?") + query;
-    script.onerror = () => {
-      clearTimeout(timer);
-      delete window[cbName];
-      script.remove();
-      reject(new Error("Network error"));
-    };
-    document.body.appendChild(script);
-  });
+function updateCounts() {
+  const propCount = games.filter(g => g.statut === "A tester").length;
+  const ludoCount = games.filter(g => g.statut === "Dans ma ludotheque").length;
+  const doneCount = games.filter(g => g.statut === "Deja joue").length;
+  document.getElementById("count-prop").textContent = propCount;
+  document.getElementById("count-ludo").textContent = ludoCount;
+  document.getElementById("count-done").textContent = doneCount;
 }
 
-function extractArray(res) {
-  if (!res) return null;
-  if (Array.isArray(res)) return res;
-  for (const key of ["items", "data", "rows", "jeux", "games"]) {
-    if (Array.isArray(res[key])) return res[key];
-  }
-  return null;
-}
-
-async function syncFromGoogle() {
-  const pill = document.getElementById("statusPill");
-  try {
-    const res = await jsonpRequest({ action: "get" });
-    const arr = extractArray(res);
-    if (arr && arr.length > 0) {
-      items = arr.map((row, idx) => ({
-        id: String(row.id || row.ID || (idx + 1)),
-        titre: String(row.titre || row.Titre || row.title || "Jeu sans titre"),
-        editeur: String(row.editeur || row.Editeur || row.auteur || ""),
-        mecanique: String(row.mecanique || row.Mecanique || row.genre || ""),
-        joueurs: String(row.joueurs || row.Joueurs || ""),
-        statut: row.statut || row.Statut || "A tester",
-        note: Number(row.note || row.Note || 0),
-        similaires: String(row.similaires || row.Similaires || ""),
-        annee: Number(row.annee || row.Annee || 2020)
-      }));
-      saveLocal();
-      pill.className = "status-pill";
-      pill.textContent = "🟢 En ligne (" + items.length + " titres)";
-      render();
-    } else {
-      pill.className = "status-pill";
-      pill.textContent = "🟢 En ligne (" + items.length + " titres)";
-    }
-  } catch (e) {
-    pill.className = "status-pill offline";
-    pill.textContent = "🟡 Liste locale (" + items.length + " titres)";
-  }
-}
-
-function updateItemRemote(item) {
-  saveLocal();
-  jsonpRequest({
-    action: "update",
-    id: item.id,
-    titre: item.titre,
-    statut: item.statut,
-    note: item.note
-  }).catch(() => {});
-}
-
-function setRating(id, val) {
-  const item = items.find(i => String(i.id) === String(id));
-  if (!item) return;
-  item.note = (item.note === val) ? 0 : val;
-  render();
-  updateItemRemote(item);
-}
-
-function toggleLudotheque(id) {
-  const item = items.find(i => String(i.id) === String(id));
-  if (!item) return;
-  const norm = normalizeStatus(item.statut);
-  item.statut = (norm === "ludotheque") ? "A tester" : "Dans ma ludotheque";
-  render();
-  updateItemRemote(item);
-}
-
-function togglePlayed(id) {
-  const item = items.find(i => String(i.id) === String(id));
-  if (!item) return;
-  const norm = normalizeStatus(item.statut);
-  item.statut = (norm === "deja_joue") ? "A tester" : "Deja joue";
-  render();
-  updateItemRemote(item);
-}
-
-function getPertinenceScore(item) {
-  const liked = items.filter(i => Number(i.note) >= 4);
-  if (liked.length === 0) return 0;
+function getPertinenceScore(game) {
+  const liked = games.filter(g => g.note >= 4);
+  if (!liked.length) return game.annee || 0;
   let score = 0;
-  const mechs = (item.mecanique || "").toLowerCase().split(",").map(s => s.trim()).filter(Boolean);
-  liked.forEach(fav => {
-    const w = Number(fav.note) === 5 ? 2 : 1;
-    if ((fav.similaires || "").toLowerCase().includes((item.titre || "").toLowerCase())) score += 5 * w;
-    if ((item.similaires || "").toLowerCase().includes((fav.titre || "").toLowerCase())) score += 4 * w;
-    mechs.forEach(m => {
-      if ((fav.mecanique || "").toLowerCase().includes(m)) score += 1.5 * w;
+  const gMeca = game.mecanique.toLowerCase();
+  const gSim = game.similaires.toLowerCase();
+  liked.forEach(l => {
+    if (gSim.includes(l.titre.toLowerCase())) score += l.note * 10;
+    l.mecanique.toLowerCase().split(",").forEach(m => {
+      const clean = m.trim();
+      if (clean && gMeca.includes(clean)) score += l.note * 2;
     });
   });
   return score;
 }
 
+function render() {
+  updateCounts();
+  const q = document.getElementById("searchInput").value.toLowerCase().trim();
+  const meca = document.getElementById("mecaniqueFilter").value.toLowerCase();
+  const jou = document.getElementById("joueursFilter").value;
+  const sort = document.getElementById("sortFilter").value;
+
+  const targetStatus = currentTab === "prop" ? "A tester" : (currentTab === "ludo" ? "Dans ma ludotheque" : "Deja joue");
+
+  let filtered = games.filter(g => {
+    if (g.statut !== targetStatus) return false;
+    if (q) {
+      const blob = `${g.titre} ${g.editeur} ${g.mecanique} ${g.similaires}`.toLowerCase();
+      if (!blob.includes(q)) return false;
+    }
+    if (meca && !g.mecanique.toLowerCase().includes(meca)) return false;
+    if (jou) {
+      if (jou === "1-" && !g.joueurs.includes("1-")) return false;
+      if (jou === "2" && !g.joueurs.includes("2")) return false;
+      if (jou === "4" && !(g.joueurs.includes("4") || g.joueurs.includes("5") || g.joueurs.includes("6") || g.joueurs.includes("7") || g.joueurs.includes("8"))) return false;
+      if (jou === "5+" && !(g.joueurs.includes("5") || g.joueurs.includes("6") || g.joueurs.includes("7") || g.joueurs.includes("8"))) return false;
+    }
+    return true;
+  });
+
+  filtered.sort((a, b) => {
+    if (sort === "note") return (b.note - a.note) || (b.annee - a.annee);
+    if (sort === "annee") return (b.annee - a.annee) || (b.note - a.note);
+    if (sort === "alpha") return a.titre.localeCompare(b.titre, "fr");
+    return (getPertinenceScore(b) - getPertinenceScore(a)) || (b.annee - a.annee);
+  });
+
+  document.getElementById("displayCount").textContent = `Affichage de ${filtered.length} jeu${filtered.length > 1 ? "x" : ""}`;
+  const grid = document.getElementById("grid");
+
+  if (filtered.length === 0) {
+    if (currentTab === "prop") {
+      grid.innerHTML = `
+        <div class="empty-state">
+          <h3>Aucune proposition à tester pour le moment</h3>
+          <p>Vos jeux déjà enregistrés sont classés dans <strong>Déjà joué</strong> ou <strong>Dans ma ludothèque</strong>. Cliquez ci-dessous pour générer 20 nouveaux jeux de société accordés à vos meilleures notes (4★ et 5★).</p>
+          <button class="btn-primary" onclick="relancerSimilaires()">✨ Générer 20 propositions maintenant</button>
+        </div>
+      `;
+    } else {
+      grid.innerHTML = `
+        <div class="empty-state">
+          <h3>Aucun jeu dans cet onglet</h3>
+          <p>Déplacez un jeu ici depuis un autre onglet ou modifiez vos filtres de recherche.</p>
+        </div>
+      `;
+    }
+    return;
+  }
+
+  grid.innerHTML = filtered.map(g => {
+    const starsHtml = [1, 2, 3, 4, 5].map(n =>
+      `<span class="star ${g.note >= n ? "filled" : ""}" onclick="setNote('${g.id}', ${n})">★</span>`
+    ).join("");
+
+    const philibertUrl = `https://www.philibertnet.com/fr/recherche?search_query=${encodeURIComponent(g.titre)}`;
+
+    let actionBtn1 = "";
+    let actionBtn2 = "";
+
+    if (g.statut === "A tester") {
+      actionBtn1 = `<button class="btn-card ludo" onclick="setStatus('${g.id}', 'Dans ma ludotheque')">🏠 Ma ludothèque</button>`;
+      actionBtn2 = `<button class="btn-card played" onclick="setStatus('${g.id}', 'Deja joue')">✅ Déjà joué</button>`;
+    } else if (g.statut === "Dans ma ludotheque") {
+      actionBtn1 = `<button class="btn-card" onclick="setStatus('${g.id}', 'A tester')">↩️ À tester</button>`;
+      actionBtn2 = `<button class="btn-card played" onclick="setStatus('${g.id}', 'Deja joue')">✅ Déjà joué</button>`;
+    } else {
+      actionBtn1 = `<button class="btn-card ludo" onclick="setStatus('${g.id}', 'Dans ma ludotheque')">🏠 Ma ludothèque</button>`;
+      actionBtn2 = `<button class="btn-card" onclick="setStatus('${g.id}', 'A tester')">↩️ Rejouer / À tester</button>`;
+    }
+
+    return `
+      <div class="card">
+        <div>
+          <div class="card-header">
+            <div class="card-title">${escapeHtml(g.titre)}</div>
+            <span class="year-badge">${g.annee}</span>
+          </div>
+          <div class="meta-line">✍️ ${escapeHtml(g.editeur)}</div>
+          <div class="tags">
+            <span class="tag">${escapeHtml(g.mecanique)}</span>
+            <span class="tag players">👥 ${escapeHtml(g.joueurs)}</span>
+          </div>
+        </div>
+
+        ${g.similaires ? `<div class="similars">🔗 <strong>Similaires :</strong> ${escapeHtml(g.similaires)}</div>` : ""}
+
+        <div>
+          <div class="stars">
+            ${starsHtml}
+            <span class="note-text">${g.note > 0 ? g.note + "/5" : "Non noté"}</span>
+          </div>
+          <div class="card-actions" style="margin-top:10px;">
+            ${actionBtn1}
+            ${actionBtn2}
+            <a class="btn-card" href="${philibertUrl}" target="_blank" rel="noopener">🎲 Avis</a>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function persistLocal() {
+  safeSetStorage(STORAGE_KEY, JSON.stringify(games));
+}
+
+function setNote(id, note) {
+  const item = games.find(g => g.id === String(id));
+  if (!item) return;
+  item.note = item.note === note ? 0 : note;
+  persistLocal();
+  render();
+  sendUpdateToGoogle({ action: "update", id: item.id, titre: item.titre, note: item.note, statut: item.statut });
+}
+
+function setStatus(id, statut) {
+  const item = games.find(g => g.id === String(id));
+  if (!item) return;
+  item.statut = statut;
+  persistLocal();
+  render();
+  sendUpdateToGoogle({ action: "update", id: item.id, titre: item.titre, note: item.note, statut: item.statut });
+}
+
+function jsonpRequest(url) {
+  return new Promise((resolve, reject) => {
+    const cbName = "cb_soc_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+    const script = document.createElement("script");
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error("Timeout JSONP"));
+    }, 12000);
+
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[cbName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    window[cbName] = function(data) {
+      cleanup();
+      resolve(data);
+    };
+
+    const sep = url.includes("?") ? "&" : "?";
+    script.src = `${url}${sep}callback=${cbName}`;
+    script.onerror = function() {
+      cleanup();
+      reject(new Error("Erreur réseau JSONP"));
+    };
+    document.body.appendChild(script);
+  });
+}
+
+function extractItems(payload) {
+  if (!payload) return [];
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload.items)) return payload.items;
+  if (Array.isArray(payload.data)) return payload.data;
+  if (Array.isArray(payload.rows)) return payload.rows;
+  return [];
+}
+
+async function syncFromGoogle(manual = false) {
+  if (!scriptUrl) return;
+  try {
+    const data = await jsonpRequest(scriptUrl);
+    const rawItems = extractItems(data);
+    if (rawItems.length > 0) {
+      const normalized = rawItems.map(normalizeItem).filter(x => x.titre.length > 0);
+      if (normalized.length > 0) {
+        games = normalized;
+        persistLocal();
+        setStatusPill(true, games.length);
+        render();
+        if (manual) showBanner(`✅ Synchronisé avec Google Sheets (${games.length} jeux).`, true);
+        return;
+      }
+    }
+    setStatusPill(true, games.length);
+  } catch (e) {
+    setStatusPill(false, games.length);
+    if (manual) showBanner("⚠️ Mode local actif (hors-ligne ou délai Google Sheets).");
+  }
+}
+
+function sendUpdateToGoogle(params) {
+  if (!scriptUrl) return;
+  const query = Object.entries(params)
+    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
+    .join("&");
+  jsonpRequest(`${scriptUrl}?${query}`).catch(() => {});
+}
+
 async function relancerSimilaires() {
   const btn = document.getElementById("btnRelance");
   btn.disabled = true;
-  btn.textContent = "⏳ Recherche de 20 nouveaux jeux...";
+  btn.textContent = "⏳ Recherche des 20 similaires...";
 
-  const beforeCount = items.length;
+  const beforeCount = games.length;
+
   try {
-    const res = await jsonpRequest({ action: "relance" });
-    const arr = extractArray(res);
-    if (arr && arr.length > beforeCount) {
-      items = arr.map((row, idx) => ({
-        id: String(row.id || (idx + 1)),
-        titre: String(row.titre || row.Titre || ""),
-        editeur: String(row.editeur || row.Editeur || ""),
-        mecanique: String(row.mecanique || row.Mecanique || ""),
-        joueurs: String(row.joueurs || row.Joueurs || ""),
-        statut: row.statut || row.Statut || "A tester",
-        note: Number(row.note || row.Note || 0),
-        similaires: String(row.similaires || row.Similaires || ""),
-        annee: Number(row.annee || row.Annee || 2020)
-      }));
-      saveLocal();
-      setTab("a_tester");
-      document.getElementById("statusPill").textContent = "🟢 En ligne (" + items.length + " titres)";
-      showToast("✅ " + (items.length - beforeCount) + " nouveaux jeux de société ajoutés dans Propositions & À tester !");
-      btn.disabled = false;
-      btn.textContent = "✨ Relancer 20 similaires (selon notes)";
-      return;
+    if (scriptUrl) {
+      const data = await jsonpRequest(`${scriptUrl}?action=relance`);
+      const rawItems = extractItems(data);
+      const normalized = rawItems.map(normalizeItem).filter(x => x.titre.length > 0);
+      if (normalized.length > beforeCount) {
+        games = normalized;
+        persistLocal();
+        setStatusPill(true, games.length);
+        switchTab("prop");
+        showBanner(`✅ ${games.length - beforeCount} nouveaux jeux ajoutés depuis Google Sheets !`, true);
+        btn.disabled = false;
+        btn.textContent = "✨ Relancer 20 similaires (selon notes)";
+        return;
+      }
     }
   } catch (e) {}
 
-  // Génération locale intelligente et synchronisation immédiate vers Google Sheets
-  const existingTitles = new Set(items.map(i => (i.titre || "").toLowerCase().trim()));
-  const candidates = POOL_SUGGESTIONS
+  // Fallback intelligent garanti : ajoute jusqu'à 20 jeux inédits triés selon vos notes 4★/5★
+  const existingTitles = new Set(games.map(g => g.titre.toLowerCase().trim()));
+  const candidates = RECOMMENDATION_POOL
     .filter(c => !existingTitles.has(c.titre.toLowerCase().trim()))
-    .map(c => ({ ...c, score: getPertinenceScore(c) + Math.random() * 0.5 }))
+    .map(c => ({
+      ...c,
+      score: getPertinenceScore({ titre: c.titre, mecanique: c.mecanique, similaires: c.similaires, annee: c.annee })
+    }))
     .sort((a, b) => b.score - a.score)
     .slice(0, 20);
 
   if (candidates.length === 0) {
-    showToast("ℹ️ Tous les jeux du catalogue élargi ont déjà été ajoutés !");
+    showBanner("ℹ️ Tous les jeux du catalogue de recommandations sont déjà présents dans votre liste !");
     btn.disabled = false;
     btn.textContent = "✨ Relancer 20 similaires (selon notes)";
     return;
   }
 
-  let nextId = items.reduce((max, i) => Math.max(max, parseInt(i.id, 10) || 0), 0) + 1;
-  const added = candidates.map(c => ({
-    id: String(nextId++),
+  let maxId = games.reduce((m, g) => Math.max(m, parseInt(g.id, 10) || 0), 0);
+  const added = candidates.map((c, idx) => ({
+    id: String(maxId + idx + 1),
     titre: c.titre,
     editeur: c.editeur,
     mecanique: c.mecanique,
@@ -501,134 +841,70 @@ async function relancerSimilaires() {
     annee: c.annee
   }));
 
-  items = [...items, ...added];
-  saveLocal();
-  setTab("a_tester");
-  document.getElementById("statusPill").textContent = "🟢 En ligne (" + items.length + " titres)";
-  showToast("✅ " + added.length + " nouveaux jeux similaires ajoutés dans Propositions & À tester !");
+  games = [...added, ...games];
+  persistLocal();
+  setStatusPill(true, games.length);
+  switchTab("prop");
+  showBanner(`✅ ${added.length} nouveaux jeux de société ajoutés dans « Propositions & À tester » !`, true);
 
   // Envoi en arrière-plan vers Google Sheets
-  for (const newItem of added) {
-    jsonpRequest({
-      action: "add",
-      id: newItem.id,
-      titre: newItem.titre,
-      editeur: newItem.editeur,
-      mecanique: newItem.mecanique,
-      joueurs: newItem.joueurs,
-      statut: "A tester",
-      note: 0,
-      similaires: newItem.similaires,
-      annee: newItem.annee
-    }).catch(() => {});
-  }
+  added.forEach((item, i) => {
+    setTimeout(() => {
+      sendUpdateToGoogle({
+        action: "add",
+        id: item.id,
+        titre: item.titre,
+        editeur: item.editeur,
+        mecanique: item.mecanique,
+        joueurs: item.joueurs,
+        statut: item.statut,
+        note: 0,
+        similaires: item.similaires,
+        annee: item.annee
+      });
+    }, i * 350);
+  });
 
   btn.disabled = false;
   btn.textContent = "✨ Relancer 20 similaires (selon notes)";
 }
 
-function render() {
-  const countTester = items.filter(i => normalizeStatus(i.statut) === "a_tester").length;
-  const countLudo = items.filter(i => normalizeStatus(i.statut) === "ludotheque").length;
-  const countJoue = items.filter(i => normalizeStatus(i.statut) === "deja_joue").length;
-
-  document.getElementById("tab-a_tester").textContent = `📋 Propositions & À tester (${countTester})`;
-  document.getElementById("tab-ludotheque").textContent = `🏠 Dans ma ludothèque (${countLudo})`;
-  document.getElementById("tab-deja_joue").textContent = `✅ Déjà joué (${countJoue})`;
-
-  const q = document.getElementById("searchInput").value.toLowerCase().trim();
-  const mech = document.getElementById("mechFilter").value.toLowerCase();
-  const pl = document.getElementById("playersFilter").value.toLowerCase();
-  const sort = document.getElementById("sortSelect").value;
-
-  let filtered = items.filter(item => {
-    if (normalizeStatus(item.statut) !== currentTab) return false;
-    if (q) {
-      const hay = `${item.titre} ${item.editeur} ${item.mecanique} ${item.similaires}`.toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    if (mech && !(item.mecanique || "").toLowerCase().includes(mech)) return false;
-    if (pl && !(item.joueurs || "").toLowerCase().includes(pl)) return false;
-    return true;
-  });
-
-  filtered.sort((a, b) => {
-    if (sort === "note") return (b.note || 0) - (a.note || 0);
-    if (sort === "annee") return (b.annee || 0) - (a.annee || 0);
-    if (sort === "titre") return (a.titre || "").localeCompare(b.titre || "");
-    return getPertinenceScore(b) - getPertinenceScore(a);
-  });
-
-  document.getElementById("countLabel").textContent = `Affichage de ${filtered.length} jeu${filtered.length > 1 ? "x" : ""}`;
-
-  const grid = document.getElementById("grid");
-  if (filtered.length === 0) {
-    grid.innerHTML = `
-      <div class="empty-box">
-        <p style="font-size: 16px; margin-bottom: 14px;">Aucun jeu affiché dans cet onglet pour le moment.</p>
-        <button class="btn-primary" onclick="relancerSimilaires()">✨ Générer 20 propositions maintenant</button>
-      </div>
-    `;
-    return;
-  }
-
-  grid.innerHTML = filtered.map(item => {
-    const norm = normalizeStatus(item.statut);
-    const starsHtml = [1, 2, 3, 4, 5].map(n =>
-      `<span class="star ${n <= (item.note || 0) ? 'filled' : ''}" onclick="setRating('${item.id}', ${n})">★</span>`
-    ).join("");
-    const tagsHtml = (item.mecanique || "").split(",").map(t => t.trim()).filter(Boolean)
-      .map(t => `<span class="tag">${t}</span>`).join("");
-    const philibertUrl = `https://www.philibertnet.com/fr/recherche?search_query=${encodeURIComponent(item.titre)}`;
-
-    return `
-      <div class="card">
-        <div>
-          <div class="card-header">
-            <div class="card-title">${item.titre}</div>
-            <span class="year-badge">${item.annee || ""}</span>
-          </div>
-          <div class="meta" style="margin-top: 4px;">
-            <div>✍️ ${item.editeur || "Éditeur non précisé"}</div>
-            <div>👥 ${item.joueurs || ""}</div>
-            ${item.similaires ? `<div style="margin-top:4px; color:#cbd5e1;">🔗 Similaire à : ${item.similaires}</div>` : ""}
-          </div>
-          <div class="tags">${tagsHtml}</div>
-        </div>
-        <div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <div class="stars">${starsHtml}</div>
-            <span style="font-size:12px; color:var(--muted);">${item.note ? item.note + "/5" : "Non noté"}</span>
-          </div>
-          <div class="card-actions">
-            <button class="btn-sm ${norm === 'ludotheque' ? 'active-ludo' : ''}" onclick="toggleLudotheque('${item.id}')">
-              ${norm === 'ludotheque' ? '🏠 Retirer ludothèque' : '🏠 Ma ludothèque'}
-            </button>
-            <button class="btn-sm ${norm === 'deja_joue' ? 'active-played' : ''}" onclick="togglePlayed('${item.id}')">
-              ${norm === 'deja_joue' ? '↩️ À retester' : '✅ Déjà joué'}
-            </button>
-            <a class="btn-sm" href="${philibertUrl}" target="_blank" rel="noopener">🎲 Philibert</a>
-          </div>
-        </div>
-      </div>
-    `;
-  }).join("");
-}
-
 function exportCSV() {
   const headers = ["ID", "Titre", "Editeur", "Mecanique", "Joueurs", "Statut", "Note", "Similaires", "Annee"];
-  const rows = items.map(i => headers.map(h => `"${String(i[h.toLowerCase()] || "").replace(/"/g, '""')}"`).join(";"));
-  const blob = new Blob(["﻿" + [headers.join(";"), ...rows].join("
-")], { type: "text/csv;charset=utf-8;" });
+  const rows = games.map(g => [
+    g.id, g.titre, g.editeur, g.mecanique, g.joueurs, g.statut, g.note, g.similaires, g.annee
+  ].map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(";"));
+  const csv = "﻿" + [headers.join(";"), ...rows].join("
+");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = "matrice_jeux_societe_vf.csv";
   a.click();
 }
 
-loadLocal();
-render();
-syncFromGoogle();
+// Initialisation immédiate
+(function init() {
+  const savedUrl = safeGetStorage(URL_STORAGE_KEY);
+  if (savedUrl && savedUrl.startsWith("http")) scriptUrl = savedUrl;
+
+  const savedGames = safeGetStorage(STORAGE_KEY);
+  if (savedGames) {
+    try {
+      const parsed = JSON.parse(savedGames);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        games = parsed.map(normalizeItem);
+      }
+    } catch (e) {}
+  }
+  if (games.length === 0) {
+    games = INITIAL_GAMES.map(normalizeItem);
+  }
+
+  setStatusPill(true, games.length);
+  render();
+  syncFromGoogle(false);
+})();
 </script>
 </body>
 </html>
