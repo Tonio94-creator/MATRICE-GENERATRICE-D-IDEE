@@ -1,533 +1,836 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#0f172a">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>Livres & Romans VF</title>
-<style>
-  :root {
-    --bg: #0f172a; --card: #1e293b; --card-hover: #263348;
-    --text: #f8fafc; --muted: #94a3b8; --border: #334155;
-    --accent: #f59e0b; --accent-hover: #d97706;
-    --green: #10b981; --blue: #3b82f6; --red: #ef4444;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { background: var(--bg); color: var(--text); padding: 14px; max-width: 1200px; margin: 0 auto; padding-bottom: 50px; }
-  
-  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: var(--card); padding: 14px 16px; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 14px; }
-  .header-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .btn-home { background: #334155; color: #fff; text-decoration: none; padding: 7px 12px; border-radius: 9px; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; border: 1px solid #475569; transition: 0.2s; }
-  .btn-home:hover { background: #475569; }
-  h1 { font-size: 1.2rem; display: flex; align-items: center; gap: 8px; }
-  
-  .status-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .badge-status { padding: 5px 11px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; background: #334155; color: #cbd5e1; display: inline-flex; align-items: center; gap: 6px; }
-  .badge-status.online { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
-  .badge-status.local { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
-  
-  .icon-btn { background: #334155; border: 1px solid #475569; color: #fff; width: 34px; height: 34px; border-radius: 9px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; transition: 0.2s; }
-  .icon-btn:hover { background: #475569; }
-
-  .config-panel { display: none; background: var(--card); padding: 14px; border-radius: 12px; border: 1px solid var(--accent); margin-bottom: 14px; }
-  .config-panel.open { display: block; }
-  .config-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-  .config-row input { flex: 1; min-width: 220px; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.85rem; }
-
-  .controls { background: var(--card); padding: 14px; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 14px; display: flex; flex-direction: column; gap: 12px; }
-  .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .btn { padding: 9px 14px; border-radius: 9px; border: none; font-weight: 600; font-size: 0.85rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s; }
-  .btn-primary { background: var(--accent); color: #0f172a; }
-  .btn-primary:hover { background: var(--accent-hover); }
-  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-  .btn-secondary { background: #334155; color: #f8fafc; border: 1px solid #475569; }
-  .btn-secondary:hover { background: #475569; }
-
-  .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
-  .filters input, .filters select { width: 100%; padding: 9px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.85rem; }
-
-  .tabs { display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 4px; }
-  .tab { padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-weight: 600; font-size: 0.85rem; cursor: pointer; white-space: nowrap; transition: 0.2s; }
-  .tab.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
-  .tab.active-bib { background: var(--blue); color: #fff; border-color: var(--blue); }
-  .tab.active-done { background: var(--green); color: #0f172a; border-color: var(--green); }
-
-  .count-info { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; }
-
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; transition: 0.2s; }
-  .card:hover { border-color: #475569; background: var(--card-hover); }
-  .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-  .card-title { font-size: 1.05rem; font-weight: 700; color: #fff; line-height: 1.3; }
-  .card-year { background: #334155; color: #cbd5e1; padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
-  .card-author { font-size: 0.85rem; color: #fbbf24; font-weight: 600; margin-top: 3px; }
-  
-  .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
-  .tag { font-size: 0.73rem; padding: 3px 8px; border-radius: 6px; background: rgba(59, 130, 246, 0.15); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.25); }
-  .tag-format { background: rgba(16, 185, 129, 0.12); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.25); }
-  
-  .similars { font-size: 0.78rem; color: var(--muted); background: rgba(15, 23, 42, 0.5); padding: 7px 10px; border-radius: 8px; border-left: 3px solid var(--accent); }
-  
-  .stars { display: flex; gap: 4px; align-items: center; }
-  .star { font-size: 1.25rem; cursor: pointer; color: #475569; transition: 0.15s; user-select: none; }
-  .star.filled { color: #f59e0b; }
-
-  .card-actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 10px; border-top: 1px solid var(--border); }
-  .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: #e2e8f0; cursor: pointer; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; transition: 0.15s; }
-  .btn-sm:hover { background: #334155; }
-  .btn-bib { border-color: rgba(59, 130, 246, 0.4); color: #93c5fd; }
-  .btn-bib:hover { background: rgba(59, 130, 246, 0.2); }
-  .btn-done { border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; }
-  .btn-done:hover { background: rgba(16, 185, 129, 0.2); }
-  .btn-babelio { border-color: rgba(245, 158, 11, 0.4); color: #fcd34d; }
-
-  .toast { position: fixed; bottom: 20px; right: 20px; background: #1e293b; color: #fff; padding: 12px 18px; border-radius: 10px; border: 1px solid var(--accent); box-shadow: 0 10px 25px rgba(0,0,0,0.5); font-size: 0.85rem; z-index: 999; display: none; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Livres & Romans VF — Matrice</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1220;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --green: #10b981;
+      --blue: #3b82f6;
+      --purple: #8b5cf6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .btn-home {
+      background: #334155;
+      color: var(--text);
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-home:hover { background: #475569; }
+    h1 { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+    .icon-btn {
+      background: #334155;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .icon-btn:hover { background: #475569; }
+    .config-box {
+      display: none;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .config-box.open { display: flex; }
+    .config-box input {
+      flex: 1;
+      min-width: 260px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 8px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 680px) { .tabs { grid-template-columns: 1fr; } }
+    .tab-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { border-color: var(--accent); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+    .controls {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .controls-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: #334155;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: #475569; }
+    .filters-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 820px) { .filters-row { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 500px) { .filters-row { grid-template-columns: 1fr; } }
+    .filters-row input, .filters-row select {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      width: 100%;
+    }
+    .subbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .banner {
+      display: none;
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      color: #93c5fd;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .banner.show { display: block; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-title { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+    .card-year {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .card-author { font-size: 0.88rem; color: #cbd5e1; margin-top: 2px; }
+    .badge-genre {
+      display: inline-block;
+      background: rgba(139, 92, 246, 0.18);
+      color: #c4b5fd;
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-top: 6px;
+    }
+    .formats { display: flex; flex-wrap: wrap; gap: 6px; }
+    .fmt-tag {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .similars { font-size: 0.82rem; color: var(--muted); }
+    .similars strong { color: #cbd5e1; }
+    .stars { display: flex; align-items: center; gap: 4px; }
+    .star-btn {
+      background: none;
+      border: none;
+      font-size: 1.25rem;
+      cursor: pointer;
+      color: #475569;
+      padding: 0 2px;
+      line-height: 1;
+    }
+    .star-btn.filled { color: #f59e0b; }
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .act-btn {
+      flex: 1;
+      min-width: 110px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+    .act-btn:hover { background: #334155; }
+    .act-biblio { border-color: rgba(59, 130, 246, 0.45); color: #93c5fd; }
+    .act-lu { border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
+    .act-babelio { border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
+  </style>
 </head>
 <body>
-
-<header>
-  <div class="header-left">
-    <a href="index.html" class="btn-home">🏠 Accueil</a>
-    <h1>📚 Livres & Romans VF</h1>
-  </div>
-  <div class="status-bar">
-    <span id="statusBadge" class="badge-status local">🟡 Chargement...</span>
-    <button class="icon-btn" onclick="syncFromGoogle(true)" title="Actualiser depuis Google Sheets">🔄</button>
-    <button class="icon-btn" onclick="toggleConfig()" title="Configurer l'URL Google Sheets">⚙️</button>
-  </div>
-</header>
-
-<div id="configPanel" class="config-panel">
-  <div style="font-size:0.85rem; font-weight:600; color:#fbbf24;">Lien Google Apps Script (/exec) :</div>
-  <div class="config-row">
-    <input type="text" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
-    <button class="btn btn-primary" onclick="saveScriptUrl()">Connecter</button>
-  </div>
-</div>
-
-<div class="controls">
-  <div class="top-actions">
-    <button id="btnRelance" class="btn btn-primary" onclick="triggerSimilarSearch()">✨ Relancer 20 similaires (selon notes)</button>
-    <button class="btn btn-secondary" onclick="exportCSV()">📥 Exporter CSV</button>
-  </div>
-  <div class="filters">
-    <input type="text" id="searchInput" placeholder="🔍 Rechercher un titre, auteur, genre..." oninput="render()">
-    <select id="genreFilter" onchange="render()">
-      <option value="">Tous les genres</option>
-    </select>
-    <select id="formatFilter" onchange="render()">
-      <option value="">Tous les formats</option>
-      <option value="Papier">Papier / Broché</option>
-      <option value="Poche">Format Poche</option>
-      <option value="Ebook">Ebook / Kindle / Kobo</option>
-      <option value="Audio">Livre Audio / Audible</option>
-    </select>
-    <select id="sortSelect" onchange="render()">
-      <option value="affinity">Tri : Affinité (notes 4-5★)</option>
-      <option value="note">Tri : Meilleures notes</option>
-      <option value="year">Tri : Plus récents</option>
-      <option value="alpha">Tri : Alphabétique (A-Z)</option>
-    </select>
-  </div>
-</div>
-
-<div class="tabs">
-  <button id="tabToRead" class="tab active" onclick="setTab('toread')">📋 Propositions & À lire (<span id="countToRead">0</span>)</button>
-  <button id="tabBib" class="tab" onclick="setTab('bib')">📚 Dans ma bibliothèque (<span id="countBib">0</span>)</button>
-  <button id="tabRead" class="tab" onclick="setTab('read')">✅ Déjà lu (<span id="countRead">0</span>)</button>
-</div>
-
-<div id="countInfo" class="count-info">Affichage de 0 livre</div>
-<div id="grid" class="grid"></div>
-<div id="toast" class="toast"></div>
-
-<script>
-const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwWsxCHGucRJg0ma1v7rAZncrsQq1z6kQ7tHbvRFt0ale_aMYaKV84jfte_-beSkk7U/exec";
-
-const FALLBACK_BOOKS = [
-  {id:"1",titre:"Dune",auteur:"Frank Herbert",genre:"Science-Fiction, Space Opera",formats:"Papier, Poche, Ebook, Audio",statut:"A lire",note:0,similaires:"Fondation, Hypérion",annee:1965},
-  {id:"2",titre:"Le Problème à trois corps",auteur:"Liu Cixin",genre:"Science-Fiction, Hard SF",formats:"Papier, Poche, Ebook, Audio",statut:"A lire",note:0,similaires:"Projet Dernière Chance, Fondation",annee:2008},
-  {id:"3",titre:"L'Assassin Royal (Tome 1)",auteur:"Robin Hobb",genre:"Fantasy, Médiéval, Magie",formats:"Papier, Poche, Ebook, Audio",statut:"A lire",note:0,similaires:"Le Nom du Vent, La Roue du Temps",annee:1995},
-  {id:"4",titre:"La Passe-Miroir (Tome 1)",auteur:"Christelle Dabos",genre:"Fantasy, Steampunk, Aventure",formats:"Papier, Poche, Ebook, Audio",statut:"A lire",note:0,similaires:"À la croisée des mondes, Six of Crows",annee:2013},
-  {id:"5",titre:"Le Nom du Vent",auteur:"Patrick Rothfuss",genre:"Fantasy, Magie, Récit",formats:"Papier, Poche, Ebook, Audio",statut:"A lire",note:0,similaires:"L'Assassin Royal, Fils-des-Brumes",annee:2007},
-  {id:"6",titre:"La Vérité sur l'Affaire Harry Quebert",auteur:"Joël Dicker",genre:"Thriller, Enquête, Polar",formats:"Papier, Poche, Ebook, Audio",statut:"A lire",note:0,similaires:"La Disparition de Stephanie Mailer, Millénium",annee:2012},
-  {id:"7",titre:"La Femme de ménage",auteur:"Freida McFadden",genre:"Thriller Psychologique, Suspense",formats:"Papier, Poche, Ebook, Audio",statut:"A lire",note:0,similaires:"Derrière les portes, La Fille du train",annee:2022},
-  {id:"8",titre:"Le Comte de Monte-Cristo",auteur:"Alexandre Dumas",genre:"Classique, Aventure, Vengeance",formats:"Papier, Poche, Ebook, Audio",statut:"A lire",note:0,similaires:"Les Trois Mousquetaires, Les Misérables",annee:1844},
-  {id:"9",titre:"Changer l'eau des fleurs",auteur:"Valérie Perrin",genre:"Contemporain, Émotion, Drame",formats:"Papier, Poche, Ebook, Audio",statut:"A lire",note:0,similaires:"Les Oubliés du dimanche, Tout le bleu du ciel",annee:2018},
-  {id:"10",titre:"Tout le bleu du ciel",auteur:"Mélissa Da Costa",genre:"Contemporain, Voyage, Émotion",formats:"Papier, Poche, Ebook, Audio",statut:"A lire",note:0,similaires:"Changer l'eau des fleurs, Ta deuxième vie commence",annee:2019},
-  {id:"11",titre:"Projet Dernière Chance",auteur:"Andy Weir",genre:"Science-Fiction, Espace, Survie",formats:"Papier, Poche, Ebook, Audio",statut:"A lire",note:0,similaires:"Seul sur Mars, Le Problème à trois corps",annee:2021},
-  {id:"12",titre:"Fils-des-Brumes (Tome 1)",auteur:"Brandon Sanderson",genre:"Fantasy, Magie, Action",formats:"Papier, Poche, Ebook, Audio",statut:"A lire",note:0,similaires:"Les Archives de Roshar, Le Nom du Vent",annee:2006},
-  {id:"13",titre:"Millénium (Tome 1)",auteur:"Stieg Larsson",genre:"Polar, Thriller, Enquête",formats:"Papier, Poche, Ebook, Audio",statut:"A lire",note:0,similaires:"La Vérité sur l'Affaire Harry Quebert, Chanson douce",annee:2005},
-  {id:"14",titre:"1984",auteur:"George Orwell",genre:"Dystopie, Science-Fiction, Classique",formats:"Papier, Poche, Ebook, Audio",statut:"A lire",note:0,similaires:"Le Meilleur des mondes, Fahrenheit 451",annee:1949},
-  {id:"15",titre:"Le Sorceleur (Tome 1)",auteur:"Andrzej Sapkowski",genre:"Dark Fantasy, Monstres, Aventure",formats:"Papier, Poche, Ebook, Audio",statut:"A lire",note:0,similaires:"Le Trône de Fer, L'Assassin Royal",annee:1993},
-  {id:"16",titre:"Sapiens : Une brève histoire de l'humanité",auteur:"Yuval Noah Harari",genre:"Essai, Histoire, Sciences",formats:"Papier, Poche, Ebook, Audio",statut:"A lire",note:0,similaires:"Homo Deus, Effondrement",annee:2011},
-  {id:"17",titre:"La Horde du Contrevent",auteur:"Alain Damasio",genre:"Science-Fiction, Fantasy, Français",formats:"Papier, Poche, Ebook, Audio",statut:"A lire",note:0,similaires:"Les Furtifs, Gagner la guerre",annee:2004},
-  {id:"18",titre:"Gagner la guerre",auteur:"Jean-Philippe Jaworski",genre:"Fantasy, Cape et d'épée, Français",formats:"Papier, Poche, Ebook, Audio",statut:"A lire",note:0,similaires:"La Horde du Contrevent, Le Trône de Fer",annee:2009},
-  {id:"19",titre:"Le Petit Prince",auteur:"Antoine de Saint-Exupéry",genre:"Classique, Conte, Philosophie",formats:"Papier, Poche, Ebook, Audio",statut:"A lire",note:0,similaires:"L'Alchimiste, Jonathan Livingston le goéland",annee:1943},
-  {id:"20",titre:"Fondation",auteur:"Isaac Asimov",genre:"Science-Fiction, Space Opera, Classique",formats:"Papier, Poche, Ebook, Audio",statut:"A lire",note:0,similaires:"Dune, Les Robots",annee:1951},
-  {id:"21",titre:"Six of Crows",auteur:"Leigh Bardugo",genre:"Fantasy, Braquage, Jeunesse/Adulte",formats:"Papier, Poche, Ebook, Audio",statut:"A lire",note:0,similaires:"La Passe-Miroir, Les Salauds Gentilshommes",annee:2015},
-  {id:"22",titre:"Le Trône de Fer (Intégrale 1)",auteur:"George R.R. Martin",genre:"Dark Fantasy, Politique, Médiéval",formats:"Papier, Poche, Ebook, Audio",statut:"A lire",note:0,similaires:"Le Sorceleur, L'Assassin Royal",annee:1996},
-  {id:"23",titre:"L'Anomalie",auteur:"Hervé Le Tellier",genre:"Contemporain, Suspense, Prix Goncourt",formats:"Papier, Poche, Ebook, Audio",statut:"A lire",note:0,similaires:"La Carte et le Territoire, 22/11/63",annee:2020},
-  {id:"24",titre:"22/11/63",auteur:"Stephen King",genre:"Fantastique, Voyage dans le temps, Thriller",formats:"Papier, Poche, Ebook, Audio",statut:"A lire",note:0,similaires:"L'Anomalie, Shining",annee:2011},
-  {id:"25",titre:"Le Silence des agneaux",auteur:"Thomas Harris",genre:"Thriller, Polar, Psychologie",formats:"Papier, Poche, Ebook, Audio",statut:"A lire",note:0,similaires:"Dragon Rouge, Millénium",annee:1988}
-];
-
-let scriptUrl = DEFAULT_SCRIPT_URL;
-try {
-  const saved = localStorage.getItem("matrice_livres_url");
-  if (saved && saved.includes("script.google.com")) scriptUrl = saved;
-} catch (e) {}
-
-let items = [...FALLBACK_BOOKS];
-let currentTab = "toread";
-
-function showToast(msg) {
-  const t = document.getElementById("toast");
-  t.textContent = msg;
-  t.style.display = "block";
-  clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 3500);
-}
-
-function toggleConfig() {
-  const p = document.getElementById("configPanel");
-  p.classList.toggle("open");
-  document.getElementById("scriptUrlInput").value = scriptUrl;
-}
-
-function saveScriptUrl() {
-  const val = document.getElementById("scriptUrlInput").value.trim();
-  if (!val) return;
-  scriptUrl = val;
-  try { localStorage.setItem("matrice_livres_url", val); } catch (e) {}
-  document.getElementById("configPanel").classList.remove("open");
-  syncFromGoogle(true);
-}
-
-function normalizeBook(raw, idx) {
-  if (!raw || typeof raw !== "object") return null;
-  const title = raw.titre || raw.Titre || raw.title || raw.Title || raw.nom || raw.Nom || "";
-  if (!title || String(title).trim() === "" || String(title).toLowerCase() === "undefined") return null;
-  const rawStatus = String(raw.statut || raw.Statut || raw.status || raw.Status || "A lire").trim();
-  return {
-    id: String(raw.id || raw.ID || (idx + 1)),
-    titre: String(title).trim(),
-    auteur: String(raw.auteur || raw.Auteur || raw.author || raw.Author || "Auteur inconnu").trim(),
-    genre: String(raw.genre || raw.Genre || raw.genres || "Roman").trim(),
-    formats: String(raw.formats || raw.Formats || raw.plateformes || "Papier, Poche, Ebook").trim(),
-    statut: rawStatus,
-    note: Number(raw.note || raw.Note || raw.rating || 0) || 0,
-    similaires: String(raw.similaires || raw.Similaires || "").trim(),
-    annee: raw.annee || raw.Annee || raw.year || ""
-  };
-}
-
-function extractItems(payload) {
-  if (!payload) return [];
-  let arr = [];
-  if (Array.isArray(payload)) arr = payload;
-  else if (Array.isArray(payload.items)) arr = payload.items;
-  else if (Array.isArray(payload.data)) arr = payload.data;
-  else if (Array.isArray(payload.books)) arr = payload.books;
-  else if (Array.isArray(payload.livres)) arr = payload.livres;
-  else if (Array.isArray(payload.rows)) arr = payload.rows;
-  return arr.map((r, i) => normalizeBook(r, i)).filter(Boolean);
-}
-
-function setStatusBadge(mode, count) {
-  const badge = document.getElementById("statusBadge");
-  if (mode === "online") {
-    badge.className = "badge-status online";
-    badge.textContent = "🟢 En ligne (" + count + " titres)";
-  } else if (mode === "loading") {
-    badge.className = "badge-status local";
-    badge.textContent = "🟡 Synchronisation...";
-  } else {
-    badge.className = "badge-status local";
-    badge.textContent = "🟡 Liste locale (" + count + " titres)";
-  }
-}
-
-function jsonpRequest(paramsObj) {
-  return new Promise((resolve, reject) => {
-    const cbName = "cb_livres_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
-    const script = document.createElement("script");
-    const timer = setTimeout(() => {
-      cleanup();
-      reject(new Error("Timeout JSONP"));
-    }, 15000);
-
-    function cleanup() {
-      clearTimeout(timer);
-      delete window[cbName];
-      if (script.parentNode) script.parentNode.removeChild(script);
-    }
-
-    window[cbName] = function(data) {
-      cleanup();
-      resolve(data);
-    };
-
-    const query = new URLSearchParams(Object.assign({}, paramsObj, { callback: cbName })).toString();
-    const sep = scriptUrl.includes("?") ? "&" : "?";
-    script.src = scriptUrl + sep + query;
-    script.onerror = function() {
-      cleanup();
-      reject(new Error("Erreur réseau JSONP"));
-    };
-    document.body.appendChild(script);
-  });
-}
-
-async function syncFromGoogle(notify = false) {
-  if (!scriptUrl) {
-    setStatusBadge("local", items.length);
-    return;
-  }
-  setStatusBadge("loading", items.length);
-  try {
-    const data = await jsonpRequest({ action: "get" });
-    const parsed = extractItems(data);
-    if (parsed.length > 0) {
-      items = parsed;
-      populateGenres();
-      render();
-      setStatusBadge("online", items.length);
-      if (notify) showToast("✅ Synchronisé avec Google Sheets (" + items.length + " livres)");
-    } else {
-      setStatusBadge("online", items.length);
-      if (notify) showToast("ℹ️ Feuille Google vide, liste locale conservée");
-    }
-  } catch (err) {
-    setStatusBadge("local", items.length);
-    if (notify) showToast("⚠️ Mode local actif (hors-ligne)");
-  }
-}
-
-async function updateRemoteItem(book) {
-  if (!scriptUrl) return;
-  try {
-    await jsonpRequest({
-      action: "update",
-      id: book.id,
-      titre: book.titre,
-      statut: book.statut,
-      note: book.note
-    });
-  } catch (e) {}
-}
-
-function setRate(id, newNote) {
-  const b = items.find(x => x.id === id);
-  if (!b) return;
-  b.note = (b.note === newNote) ? 0 : newNote;
-  render();
-  updateRemoteItem(b);
-  showToast("⭐ Note enregistrée : " + b.note + "/5");
-}
-
-function setBookStatus(id, newStatus) {
-  const b = items.find(x => x.id === id);
-  if (!b) return;
-  b.statut = newStatus;
-  render();
-  updateRemoteItem(b);
-  showToast("📚 Statut mis à jour : " + newStatus);
-}
-
-async function triggerSimilarSearch() {
-  const btn = document.getElementById("btnRelance");
-  btn.disabled = true;
-  btn.textContent = "⏳ Recherche en cours (15-25s)...";
-  showToast("🔍 Recherche de 20 nouveaux livres similaires...");
-  try {
-    const res = await jsonpRequest({ action: "similar" });
-    const parsed = extractItems(res);
-    if (parsed.length > 0) {
-      items = parsed;
-      populateGenres();
-      render();
-      setStatusBadge("online", items.length);
-      showToast("✅ Liste mise à jour (" + items.length + " titres) !");
-    } else {
-      await syncFromGoogle(true);
-    }
-  } catch (e) {
-    showToast("⚠️ Impossible de contacter Google Sheets pour la relance.");
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "✨ Relancer 20 similaires (selon notes)";
-  }
-}
-
-function setTab(tab) {
-  currentTab = tab;
-  document.getElementById("tabToRead").className = "tab" + (tab === "toread" ? " active" : "");
-  document.getElementById("tabBib").className = "tab" + (tab === "bib" ? " active-bib" : "");
-  document.getElementById("tabRead").className = "tab" + (tab === "read" ? " active-done" : "");
-  render();
-}
-
-function populateGenres() {
-  const select = document.getElementById("genreFilter");
-  const current = select.value;
-  const set = new Set();
-  items.forEach(b => {
-    String(b.genre || "").split(",").forEach(g => {
-      const clean = g.trim();
-      if (clean) set.add(clean);
-    });
-  });
-  select.innerHTML = '<option value="">Tous les genres</option>';
-  Array.from(set).sort().forEach(g => {
-    const opt = document.createElement("option");
-    opt.value = g;
-    opt.textContent = g;
-    select.appendChild(opt);
-  });
-  select.value = current;
-}
-
-function isReadStatus(s) {
-  const low = String(s || "").toLowerCase();
-  return low.includes("deja lu") || low.includes("déjà lu") || low === "lu" || low === "read";
-}
-
-function isBibStatus(s) {
-  const low = String(s || "").toLowerCase();
-  return low.includes("bibliotheque") || low.includes("bibliothèque") || low.includes("possede") || low.includes("possédé");
-}
-
-function render() {
-  const q = document.getElementById("searchInput").value.toLowerCase().trim();
-  const genreF = document.getElementById("genreFilter").value.toLowerCase();
-  const formatF = document.getElementById("formatFilter").value.toLowerCase();
-  const sortMode = document.getElementById("sortSelect").value;
-
-  let cToRead = 0, cBib = 0, cRead = 0;
-  items.forEach(b => {
-    if (isReadStatus(b.statut)) cRead++;
-    else if (isBibStatus(b.statut)) cBib++;
-    else cToRead++;
-  });
-
-  document.getElementById("countToRead").textContent = cToRead;
-  document.getElementById("countBib").textContent = cBib;
-  document.getElementById("countRead").textContent = cRead;
-
-  const favGenres = new Set();
-  items.filter(b => b.note >= 4).forEach(b => {
-    String(b.genre || "").split(",").forEach(g => favGenres.add(g.trim().toLowerCase()));
-  });
-
-  let filtered = items.filter(b => {
-    const read = isReadStatus(b.statut);
-    const bib = isBibStatus(b.statut);
-    if (currentTab === "read" && !read) return false;
-    if (currentTab === "bib" && !bib) return false;
-    if (currentTab === "toread" && (read || bib)) return false;
-
-    if (q) {
-      const hay = (b.titre + " " + b.auteur + " " + b.genre + " " + b.similaires).toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    if (genreF && !String(b.genre || "").toLowerCase().includes(genreF)) return false;
-    if (formatF && !String(b.formats || "").toLowerCase().includes(formatF)) return false;
-    return true;
-  });
-
-  filtered.sort((a, b) => {
-    if (sortMode === "note") return (b.note - a.note) || a.titre.localeCompare(b.titre);
-    if (sortMode === "year") return (Number(b.annee) || 0) - (Number(a.annee) || 0);
-    if (sortMode === "alpha") return a.titre.localeCompare(b.titre);
-    const scoreA = (a.note * 10) + String(a.genre || "").split(",").filter(g => favGenres.has(g.trim().toLowerCase())).length * 3;
-    const scoreB = (b.note * 10) + String(b.genre || "").split(",").filter(g => favGenres.has(g.trim().toLowerCase())).length * 3;
-    return (scoreB - scoreA) || a.titre.localeCompare(b.titre);
-  });
-
-  document.getElementById("countInfo").textContent = "Affichage de " + filtered.length + " livre" + (filtered.length > 1 ? "s" : "");
-
-  const grid = document.getElementById("grid");
-  grid.innerHTML = "";
-
-  filtered.forEach(b => {
-    const card = document.createElement("div");
-    card.className = "card";
-
-    const genresHtml = String(b.genre || "").split(",").filter(Boolean).map(g => `<span class="tag">${g.trim()}</span>`).join("");
-    const formatsHtml = String(b.formats || "").split(",").filter(Boolean).map(f => `<span class="tag tag-format">${f.trim()}</span>`).join("");
-
-    let starsHtml = "";
-    for (let i = 1; i <= 5; i++) {
-      starsHtml += `<span class="star ${i <= b.note ? 'filled' : ''}" onclick="setRate('${b.id}', ${i})">★</span>`;
-    }
-
-    const babelioUrl = "https://www.babelio.com/recherche.php?Recherche=" + encodeURIComponent(b.titre + " " + b.auteur);
-
-    let actionBtns = "";
-    if (currentTab === "toread") {
-      actionBtns = `
-        <button class="btn-sm btn-bib" onclick="setBookStatus('${b.id}', 'Dans ma bibliotheque')">📚 Ma bibliothèque</button>
-        <button class="btn-sm btn-done" onclick="setBookStatus('${b.id}', 'Deja lu')">✅ Déjà lu</button>
-      `;
-    } else if (currentTab === "bib") {
-      actionBtns = `
-        <button class="btn-sm btn-done" onclick="setBookStatus('${b.id}', 'Deja lu')">✅ Déjà lu</button>
-        <button class="btn-sm" onclick="setBookStatus('${b.id}', 'A lire')">↩️ Retirer biblio</button>
-      `;
-    } else {
-      actionBtns = `
-        <button class="btn-sm btn-bib" onclick="setBookStatus('${b.id}', 'Dans ma bibliotheque')">📚 Ma bibliothèque</button>
-        <button class="btn-sm" onclick="setBookStatus('${b.id}', 'A lire')">↩️ Relire / À lire</button>
-      `;
-    }
-
-    card.innerHTML = `
-      <div>
-        <div class="card-header">
-          <div>
-            <div class="card-title">${b.titre}</div>
-            <div class="card-author">✍️ ${b.auteur}</div>
-          </div>
-          ${b.annee ? `<span class="card-year">${b.annee}</span>` : ""}
-        </div>
-        <div class="tags">${genresHtml}</div>
-        <div class="tags">${formatsHtml}</div>
+  <div class="container">
+    <div class="topbar">
+      <div class="topbar-left">
+        <a href="index.html" class="btn-home">🏠 Accueil</a>
+        <h1>📚 Livres & Romans VF</h1>
       </div>
-      ${b.similaires ? `<div class="similars">💡 <strong>Similaires :</strong> ${b.similaires}</div>` : ""}
-      <div>
-        <div class="stars">${starsHtml}</div>
-        <div class="card-actions">
-          ${actionBtns}
-          <a href="${babelioUrl}" target="_blank" rel="noopener" class="btn-sm btn-babelio">📖 Babelio</a>
+      <div class="topbar-right">
+        <div class="status-pill" id="statusPill">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">Prêt (25 titres)</span>
         </div>
+        <button class="icon-btn" id="btnSync" title="Synchroniser Google Sheets">🔄</button>
+        <button class="icon-btn" id="btnSettings" title="Configurer lien Google Apps Script">⚙️</button>
       </div>
-    `;
-    grid.appendChild(card);
-  });
-}
+    </div>
 
-function exportCSV() {
-  const headers = ["ID", "Titre", "Auteur", "Genre", "Formats", "Statut", "Note", "Similaires", "Annee"];
-  const rows = items.map(b => headers.map(h => {
-    const val = b[h.toLowerCase()] ?? "";
-    return '"' + String(val).replace(/"/g, '""') + '"';
-  }).join(";"));
-  const csv = "﻿" + headers.join(";") + "
-" + rows.join("
-");
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = "matrice_livres_vf.csv";
-  link.click();
-}
+    <div class="config-box" id="configBox">
+      <input type="text" id="urlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+      <button class="btn-primary" id="btnSaveUrl">Connecter</button>
+    </div>
 
-populateGenres();
-render();
-syncFromGoogle(false);
-</script>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="a_lire" id="tabALire">📋 Propositions & À lire (25)</button>
+      <button class="tab-btn" data-tab="bibliotheque" id="tabBiblio">📚 Dans ma bibliothèque (0)</button>
+      <button class="tab-btn" data-tab="deja_lu" id="tabLu">✅ Déjà lu (0)</button>
+    </div>
+
+    <div class="controls">
+      <div class="controls-top">
+        <button class="btn-primary" id="btnRelance">✨ Relancer 20 similaires (selon notes)</button>
+        <button class="btn-secondary" id="btnExport">📥 Exporter CSV</button>
+      </div>
+      <div class="filters-row">
+        <input type="text" id="searchInput" placeholder="🔍 Rechercher un titre, auteur, genre..." />
+        <select id="genreFilter">
+          <option value="">Tous les genres</option>
+        </select>
+        <select id="formatFilter">
+          <option value="">Tous les formats</option>
+          <option value="Papier">Papier</option>
+          <option value="Poche">Poche</option>
+          <option value="Ebook">Ebook</option>
+          <option value="Audio">Audio</option>
+        </select>
+        <select id="sortSelect">
+          <option value="affinity">Tri : Affinité (notes 4-5★)</option>
+          <option value="note">Tri : Ma note</option>
+          <option value="titre">Tri : Alphabétique (A-Z)</option>
+          <option value="annee">Tri : Année récente</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="banner" id="banner"></div>
+
+    <div class="subbar">
+      <span id="countText">Affichage de 25 livres</span>
+    </div>
+
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <script>
+    const DEFAULT_URL = "https://script.google.com/macros/s/AKfycbwWsxCHGucRJg0ma1v7rAZncrsQq1z6kQ7tHbvRFt0ale_aMYaKV84jfte_-beSkk7U/exec";
+    const STORAGE_KEY = "matrice_livres_vf_v12";
+    const URL_KEY = "matrice_livres_url_v12";
+
+    const INITIAL_BOOKS = [
+      { id: "L1", titre: "Dune", auteur: "Frank Herbert", genre: "Science-Fiction", formats: "Papier, Poche, Ebook, Audio", statut: "A lire", note: 0, similaires: "Fondation, Hyperion, Le Probleme a trois corps", annee: 1965 },
+      { id: "L2", titre: "Le Probleme a trois corps", auteur: "Liu Cixin", genre: "Science-Fiction", formats: "Papier, Poche, Ebook, Audio", statut: "A lire", note: 0, similaires: "Dune, Projet Derniere Chance, Silo", annee: 2008 },
+      { id: "L3", titre: "L'Assassin Royal - L'Apprenti Assassin", auteur: "Robin Hobb", genre: "Fantasy", formats: "Papier, Poche, Ebook, Audio", statut: "A lire", note: 0, similaires: "Le Nom du Vent, La Passe-Miroir, Les Salauds Gentilshommes", annee: 1995 },
+      { id: "L4", titre: "La Passe-Miroir - Les Fiances de l'hiver", auteur: "Christelle Dabos", genre: "Fantasy", formats: "Papier, Poche, Ebook, Audio", statut: "A lire", note: 0, similaires: "L'Assassin Royal, Gagner la guerre, La Horde du Contrevent", annee: 2013 },
+      { id: "L5", titre: "Le Nom du Vent", auteur: "Patrick Rothfuss", genre: "Fantasy", formats: "Papier, Poche, Ebook, Audio", statut: "A lire", note: 0, similaires: "L'Assassin Royal, Les Archives de Roshar, La Roue du Temps", annee: 2007 },
+      { id: "L6", titre: "La Verite sur l'Affaire Harry Quebert", auteur: "Joel Dicker", genre: "Thriller / Polar", formats: "Papier, Poche, Ebook, Audio", statut: "A lire", note: 0, similaires: "La Femme de menage, Millenium, L'Enigme de la chambre 622", annee: 2012 },
+      { id: "L7", titre: "La Femme de menage", auteur: "Freida McFadden", genre: "Thriller / Polar", formats: "Papier, Poche, Ebook, Audio", statut: "A lire", note: 0, similaires: "La Fille du train, Les Apparences, La Verite sur l'Affaire Harry Quebert", annee: 2022 },
+      { id: "L8", titre: "Millenium - Les Hommes qui n'aimaient pas les femmes", auteur: "Stieg Larsson", genre: "Thriller / Polar", formats: "Papier, Poche, Ebook, Audio", statut: "A lire", note: 0, similaires: "Shutter Island, Le Chuchoteur, La Verite sur l'Affaire Harry Quebert", annee: 2005 },
+      { id: "L9", titre: "Le Comte de Monte-Cristo", auteur: "Alexandre Dumas", genre: "Classique / Aventure", formats: "Papier, Poche, Ebook, Audio", statut: "A lire", note: 0, similaires: "Les Trois Mousquetaires, Les Miserables, Shogun", annee: 1844 },
+      { id: "L10", titre: "Changer l'eau des fleurs", auteur: "Valerie Perrin", genre: "Roman Contemporain", formats: "Papier, Poche, Ebook, Audio", statut: "A lire", note: 0, similaires: "La Vie secrete des ecrivains, Demain est un autre jour, Tout le bleu du ciel", annee: 2018 },
+      { id: "L11", titre: "Tout le bleu du ciel", auteur: "Melissa Da Costa", genre: "Roman Contemporain", formats: "Papier, Poche, Ebook, Audio", statut: "A lire", note: 0, similaires: "Changer l'eau des fleurs, Kilometre zero, Les Oublies du dimanche", annee: 2019 },
+      { id: "L12", titre: "Projet Derniere Chance", auteur: "Andy Weir", genre: "Science-Fiction", formats: "Papier, Poche, Ebook, Audio", statut: "A lire", note: 0, similaires: "Seul sur Mars, Le Probleme a trois corps, Silo", annee: 2021 },
+      { id: "L13", titre: "Silo", auteur: "Hugh Howey", genre: "Science-Fiction", formats: "Papier, Poche, Ebook, Audio", statut: "A lire", note: 0, similaires: "Metro 2033, 1984, Projet Derniere Chance", annee: 2012 },
+      { id: "L14", titre: "La Horde du Contrevent", auteur: "Alain Damasio", genre: "Science-Fiction / Fantasy", formats: "Papier, Poche, Ebook, Audio", statut: "A lire", note: 0, similaires: "Gagner la guerre, La Passe-Miroir, Dune", annee: 2004 },
+      { id: "L15", titre: "Gagner la guerre", auteur: "Jean-Philippe Jaworski", genre: "Fantasy", formats: "Papier, Poche, Ebook, Audio", statut: "A lire", note: 0, similaires: "La Horde du Contrevent, L'Assassin Royal, Le Sorceleur", annee: 2009 },
+      { id: "L16", titre: "Le Sorceleur - Le Dernier Voeu", auteur: "Andrzej Sapkowski", genre: "Fantasy", formats: "Papier, Poche, Ebook, Audio", statut: "A lire", note: 0, similaires: "Gagner la guerre, L'Assassin Royal, Le Trone de Fer", annee: 1993 },
+      { id: "L17", titre: "Sapiens : Une breve histoire de l'humanite", auteur: "Yuval Noah Harari", genre: "Essai / Histoire", formats: "Papier, Poche, Ebook, Audio", statut: "A lire", note: 0, similaires: "Homo Deus, Le Gene egoiste, Effondrement", annee: 2011 },
+      { id: "L18", titre: "Le Chuchoteur", auteur: "Donato Carrisi", genre: "Thriller / Polar", formats: "Papier, Poche, Ebook, Audio", statut: "A lire", note: 0, similaires: "Le Syndrome E, Millenium, L'Ame du mal", annee: 2009 },
+      { id: "L19", titre: "Le Syndrome E", auteur: "Franck Thilliez", genre: "Thriller / Polar", formats: "Papier, Poche, Ebook, Audio", statut: "A lire", note: 0, similaires: "Le Chuchoteur, Puzzle, Il etait deux fois", annee: 2010 },
+      { id: "L20", titre: "L'Ombre du Vent", auteur: "Carlos Ruiz Zafon", genre: "Roman Historique / Mystere", formats: "Papier, Poche, Ebook, Audio", statut: "A lire", note: 0, similaires: "Le Jeu de l'ange, Les Piliers de la Terre, Le Nom de la rose", annee: 2001 },
+      { id: "L21", titre: "Les Piliers de la Terre", auteur: "Ken Follett", genre: "Roman Historique", formats: "Papier, Poche, Ebook, Audio", statut: "A lire", note: 0, similaires: "La Chute des geants, L'Ombre du Vent, Le Comte de Monte-Cristo", annee: 1989 },
+      { id: "L22", titre: "1984", auteur: "George Orwell", genre: "Classique / Dystopie", formats: "Papier, Poche, Ebook, Audio", statut: "A lire", note: 0, similaires: "Le Meilleur des mondes, Fahrenheit 451, Silo", annee: 1949 },
+      { id: "L23", titre: "Circé", auteur: "Madeline Miller", genre: "Mythologie / Fantasy", formats: "Papier, Poche, Ebook, Audio", statut: "A lire", note: 0, similaires: "Le Chant d'Achille, Ariane, La Passe-Miroir", annee: 2018 },
+      { id: "L24", titre: "Le Chant d'Achille", auteur: "Madeline Miller", genre: "Mythologie / Roman", formats: "Papier, Poche, Ebook, Audio", statut: "A lire", note: 0, similaires: "Circe, Le Silence des vaincues, L'Odyssee", annee: 2011 },
+      { id: "L25", titre: "La Tresse", auteur: "Laetitia Colombani", genre: "Roman Contemporain", formats: "Papier, Poche, Ebook, Audio", statut: "A lire", note: 0, similaires: "Changer l'eau des fleurs, Tout le bleu du ciel, Les Victorieuses", annee: 2017 }
+    ];
+
+    const EXTRA_BOOKS = [
+      { titre: "Fondation", auteur: "Isaac Asimov", genre: "Science-Fiction", formats: "Papier, Poche, Ebook, Audio", similaires: "Dune, Hyperion", annee: 1951 },
+      { titre: "Hyperion", auteur: "Dan Simmons", genre: "Science-Fiction", formats: "Papier, Poche, Ebook, Audio", similaires: "Dune, Fondation", annee: 1989 },
+      { titre: "Seul sur Mars", auteur: "Andy Weir", genre: "Science-Fiction", formats: "Papier, Poche, Ebook, Audio", similaires: "Projet Derniere Chance, Silo", annee: 2011 },
+      { titre: "Les Archives de Roshar - La Voie des Rois", auteur: "Brandon Sanderson", genre: "Fantasy", formats: "Papier, Poche, Ebook, Audio", similaires: "Le Nom du Vent, L'Assassin Royal", annee: 2010 },
+      { titre: "Fils-des-Brumes - L'Empire ultime", auteur: "Brandon Sanderson", genre: "Fantasy", formats: "Papier, Poche, Ebook, Audio", similaires: "L'Assassin Royal, La Passe-Miroir", annee: 2006 },
+      { titre: "Les Salauds Gentilshommes - Les Mensonges de Locke Lamora", auteur: "Scott Lynch", genre: "Fantasy", formats: "Papier, Poche, Ebook, Audio", similaires: "Gagner la guerre, L'Assassin Royal", annee: 2006 },
+      { titre: "Shutter Island", auteur: "Dennis Lehane", genre: "Thriller / Polar", formats: "Papier, Poche, Ebook, Audio", similaires: "Le Syndrome E, Millenium", annee: 2003 },
+      { titre: "Les Apparences", auteur: "Gillian Flynn", genre: "Thriller / Polar", formats: "Papier, Poche, Ebook, Audio", similaires: "La Femme de menage, La Fille du train", annee: 2012 },
+      { titre: "La Fille du train", auteur: "Paula Hawkins", genre: "Thriller / Polar", formats: "Papier, Poche, Ebook, Audio", similaires: "La Femme de menage, Les Apparences", annee: 2015 },
+      { titre: "Il etait deux fois", auteur: "Franck Thilliez", genre: "Thriller / Polar", formats: "Papier, Poche, Ebook, Audio", similaires: "Le Syndrome E, La Verite sur l'Affaire Harry Quebert", annee: 2020 },
+      { titre: "L'Enigme de la chambre 622", auteur: "Joel Dicker", genre: "Thriller / Polar", formats: "Papier, Poche, Ebook, Audio", similaires: "La Verite sur l'Affaire Harry Quebert, La Femme de menage", annee: 2020 },
+      { titre: "La Vie secrete des ecrivains", auteur: "Guillaume Musso", genre: "Thriller / Mystere", formats: "Papier, Poche, Ebook, Audio", similaires: "La Verite sur l'Affaire Harry Quebert, Changer l'eau des fleurs", annee: 2019 },
+      { titre: "Les Trois Mousquetaires", auteur: "Alexandre Dumas", genre: "Classique / Aventure", formats: "Papier, Poche, Ebook, Audio", similaires: "Le Comte de Monte-Cristo, Les Piliers de la Terre", annee: 1844 },
+      { titre: "Le Nom de la rose", auteur: "Umberto Eco", genre: "Roman Historique / Mystere", formats: "Papier, Poche, Ebook, Audio", similaires: "Les Piliers de la Terre, L'Ombre du Vent", annee: 1980 },
+      { titre: "La Chute des geants", auteur: "Ken Follett", genre: "Roman Historique", formats: "Papier, Poche, Ebook, Audio", similaires: "Les Piliers de la Terre, Le Comte de Monte-Cristo", annee: 2010 },
+      { titre: "Le Meilleur des mondes", auteur: "Aldous Huxley", genre: "Classique / Dystopie", formats: "Papier, Poche, Ebook, Audio", similaires: "1984, Fahrenheit 451", annee: 1932 },
+      { titre: "Fahrenheit 451", auteur: "Ray Bradbury", genre: "Classique / Dystopie", formats: "Papier, Poche, Ebook, Audio", similaires: "1984, Silo", annee: 1953 },
+      { titre: "Metro 2033", auteur: "Dmitri Gloukhovski", genre: "Science-Fiction", formats: "Papier, Poche, Ebook, Audio", similaires: "Silo, La Horde du Contrevent", annee: 2005 },
+      { titre: "Kilometre zero", auteur: "Maud Ankaoua", genre: "Roman Contemporain", formats: "Papier, Poche, Ebook, Audio", similaires: "Tout le bleu du ciel, Changer l'eau des fleurs", annee: 2017 },
+      { titre: "Les Oublies du dimanche", auteur: "Valerie Perrin", genre: "Roman Contemporain", formats: "Papier, Poche, Ebook, Audio", similaires: "Changer l'eau des fleurs, La Tresse", annee: 2015 },
+      { titre: "Ariane", auteur: "Jennifer Saint", genre: "Mythologie / Roman", formats: "Papier, Poche, Ebook, Audio", similaires: "Circe, Le Chant d'Achille", annee: 2021 },
+      { titre: "Homo Deus", auteur: "Yuval Noah Harari", genre: "Essai / Histoire", formats: "Papier, Poche, Ebook, Audio", similaires: "Sapiens, 1984", annee: 2015 },
+      { titre: "La Roue du Temps - L'Oeil du monde", auteur: "Robert Jordan", genre: "Fantasy", formats: "Papier, Poche, Ebook, Audio", similaires: "Le Nom du Vent, L'Assassin Royal", annee: 1990 },
+      { titre: "Shogun", auteur: "James Clavell", genre: "Roman Historique", formats: "Papier, Poche, Ebook, Audio", similaires: "Les Piliers de la Terre, Le Comte de Monte-Cristo", annee: 1975 },
+      { titre: "Puzzle", auteur: "Franck Thilliez", genre: "Thriller / Polar", formats: "Papier, Poche, Ebook, Audio", similaires: "Le Syndrome E, Shutter Island", annee: 2013 }
+    ];
+
+    let books = [];
+    let currentTab = "a_lire";
+    let scriptUrl = DEFAULT_URL;
+
+    function normalizeStatus(raw) {
+      const s = String(raw || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      if (s.includes("lu")) return "deja_lu";
+      if (s.includes("biblio")) return "bibliotheque";
+      return "a_lire";
+    }
+
+    function loadInitialState() {
+      try {
+        const savedUrl = localStorage.getItem(URL_KEY);
+        if (savedUrl && savedUrl.startsWith("http")) scriptUrl = savedUrl;
+      } catch (e) {}
+
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            books = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+
+      books = INITIAL_BOOKS.map(b => ({ ...b }));
+      saveLocal();
+    }
+
+    function saveLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+      } catch (e) {}
+    }
+
+    function showBanner(msg) {
+      const b = document.getElementById("banner");
+      b.textContent = msg;
+      b.classList.add("show");
+      setTimeout(() => b.classList.remove("show"), 5000);
+    }
+
+    function updateGenreOptions() {
+      const select = document.getElementById("genreFilter");
+      const current = select.value;
+      const genres = Array.from(new Set(books.map(b => b.genre).filter(Boolean))).sort();
+      select.innerHTML = '<option value="">Tous les genres</option>';
+      genres.forEach(g => {
+        const opt = document.createElement("option");
+        opt.value = g;
+        opt.textContent = g;
+        select.appendChild(opt);
+      });
+      if (genres.includes(current)) select.value = current;
+    }
+
+    function render() {
+      const aLireList = books.filter(b => normalizeStatus(b.statut) === "a_lire");
+      const biblioList = books.filter(b => normalizeStatus(b.statut) === "bibliotheque");
+      const luList = books.filter(b => normalizeStatus(b.statut) === "deja_lu");
+
+      document.getElementById("tabALire").textContent = "📋 Propositions & À lire (" + aLireList.length + ")";
+      document.getElementById("tabBiblio").textContent = "📚 Dans ma bibliothèque (" + biblioList.length + ")";
+      document.getElementById("tabLu").textContent = "✅ Déjà lu (" + luList.length + ")";
+
+      let list = books.filter(b => normalizeStatus(b.statut) === currentTab);
+
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const g = document.getElementById("genreFilter").value;
+      const f = document.getElementById("formatFilter").value;
+      const sort = document.getElementById("sortSelect").value;
+
+      if (q) {
+        list = list.filter(b =>
+          (b.titre || "").toLowerCase().includes(q) ||
+          (b.auteur || "").toLowerCase().includes(q) ||
+          (b.genre || "").toLowerCase().includes(q) ||
+          (b.similaires || "").toLowerCase().includes(q)
+        );
+      }
+      if (g) list = list.filter(b => b.genre === g);
+      if (f) list = list.filter(b => (b.formats || "").toLowerCase().includes(f.toLowerCase()));
+
+      const favGenres = new Set(books.filter(b => Number(b.note) >= 4).map(b => b.genre));
+
+      list.sort((a, b) => {
+        if (sort === "note") return (Number(b.note) || 0) - (Number(a.note) || 0);
+        if (sort === "titre") return (a.titre || "").localeCompare(b.titre || "", "fr");
+        if (sort === "annee") return (Number(b.annee) || 0) - (Number(a.annee) || 0);
+        const aScore = (favGenres.has(a.genre) ? 10 : 0) + (Number(a.note) || 0);
+        const bScore = (favGenres.has(b.genre) ? 10 : 0) + (Number(b.note) || 0);
+        return bScore - aScore;
+      });
+
+      document.getElementById("countText").textContent =
+        "Affichage de " + list.length + (list.length > 1 ? " livres" : " livre");
+
+      const grid = document.getElementById("grid");
+      grid.innerHTML = "";
+
+      list.forEach(book => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const top = document.createElement("div");
+        const header = document.createElement("div");
+        header.className = "card-header";
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "card-title";
+        titleEl.textContent = book.titre;
+
+        const yearEl = document.createElement("span");
+        yearEl.className = "card-year";
+        yearEl.textContent = book.annee || "";
+
+        header.appendChild(titleEl);
+        if (book.annee) header.appendChild(yearEl);
+
+        const authorEl = document.createElement("div");
+        authorEl.className = "card-author";
+        authorEl.textContent = "✍️ " + (book.auteur || "Auteur inconnu");
+
+        const genreEl = document.createElement("span");
+        genreEl.className = "badge-genre";
+        genreEl.textContent = book.genre || "Littérature";
+
+        top.appendChild(header);
+        top.appendChild(authorEl);
+        top.appendChild(genreEl);
+
+        const fmtWrap = document.createElement("div");
+        fmtWrap.className = "formats";
+        (book.formats || "Papier, Ebook").split(",").map(s => s.trim()).filter(Boolean).forEach(fmt => {
+          const tag = document.createElement("span");
+          tag.className = "fmt-tag";
+          tag.textContent = fmt;
+          fmtWrap.appendChild(tag);
+        });
+
+        const simEl = document.createElement("div");
+        simEl.className = "similars";
+        simEl.innerHTML = "<strong>Similaires :</strong> " + (book.similaires || "—");
+
+        const starsEl = document.createElement("div");
+        starsEl.className = "stars";
+        const currentNote = Number(book.note) || 0;
+        for (let i = 1; i <= 5; i++) {
+          const sb = document.createElement("button");
+          sb.className = "star-btn" + (i <= currentNote ? " filled" : "");
+          sb.textContent = "★";
+          sb.title = "Noter " + i + "/5";
+          sb.onclick = () => {
+            book.note = (book.note === i) ? 0 : i;
+            saveLocal();
+            render();
+            pushUpdateToGoogle(book);
+          };
+          starsEl.appendChild(sb);
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "card-actions";
+
+        const st = normalizeStatus(book.statut);
+
+        if (st !== "bibliotheque") {
+          const bBib = document.createElement("button");
+          bBib.className = "act-btn act-biblio";
+          bBib.textContent = "📚 Ma bibliothèque";
+          bBib.onclick = () => {
+            book.statut = "Dans ma bibliotheque";
+            saveLocal();
+            render();
+            pushUpdateToGoogle(book);
+          };
+          actions.appendChild(bBib);
+        } else {
+          const bRet = document.createElement("button");
+          bRet.className = "act-btn";
+          bRet.textContent = "↩️ À lire";
+          bRet.onclick = () => {
+            book.statut = "A lire";
+            saveLocal();
+            render();
+            pushUpdateToGoogle(book);
+          };
+          actions.appendChild(bRet);
+        }
+
+        if (st !== "deja_lu") {
+          const bLu = document.createElement("button");
+          bLu.className = "act-btn act-lu";
+          bLu.textContent = "✅ Déjà lu";
+          bLu.onclick = () => {
+            book.statut = "Deja lu";
+            saveLocal();
+            render();
+            pushUpdateToGoogle(book);
+          };
+          actions.appendChild(bLu);
+        } else {
+          const bRelire = document.createElement("button");
+          bRelire.className = "act-btn";
+          bRelire.textContent = "↩️ Relire";
+          bRelire.onclick = () => {
+            book.statut = "A lire";
+            saveLocal();
+            render();
+            pushUpdateToGoogle(book);
+          };
+          actions.appendChild(bRelire);
+        }
+
+        const link = document.createElement("a");
+        link.className = "act-btn act-babelio";
+        link.href = "https://www.babelio.com/recherche.php?Recherche=" + encodeURIComponent(book.titre);
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.textContent = "📖 Babelio";
+        actions.appendChild(link);
+
+        card.appendChild(top);
+        card.appendChild(fmtWrap);
+        card.appendChild(simEl);
+        card.appendChild(starsEl);
+        card.appendChild(actions);
+        grid.appendChild(card);
+      });
+    }
+
+    function jsonpCall(paramsObj, onSuccess, onError) {
+      if (!scriptUrl || !scriptUrl.startsWith("http")) {
+        if (onError) onError();
+        return;
+      }
+      const cbName = "cb_livres_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+      const url = new URL(scriptUrl);
+      Object.keys(paramsObj).forEach(k => url.searchParams.set(k, paramsObj[k]));
+      url.searchParams.set("callback", cbName);
+
+      const script = document.createElement("script");
+      let done = false;
+
+      window[cbName] = function(data) {
+        done = true;
+        delete window[cbName];
+        script.remove();
+        if (onSuccess) onSuccess(data);
+      };
+
+      script.onerror = function() {
+        if (!done) {
+          done = true;
+          delete window[cbName];
+          script.remove();
+          if (onError) onError();
+        }
+      };
+
+      setTimeout(() => {
+        if (!done) {
+          done = true;
+          delete window[cbName];
+          script.remove();
+          if (onError) onError();
+        }
+      }, 10000);
+
+      script.src = url.toString();
+      document.body.appendChild(script);
+    }
+
+    function extractRows(res) {
+      if (!res) return null;
+      if (Array.isArray(res)) return res;
+      const keys = ["items", "data", "rows", "livres", "books"];
+      for (const k of keys) {
+        if (Array.isArray(res[k])) return res[k];
+      }
+      return null;
+    }
+
+    function syncFromGoogle() {
+      const statusText = document.getElementById("statusText");
+      statusText.textContent = "Synchronisation...";
+      jsonpCall({ action: "get" }, (res) => {
+        const rows = extractRows(res);
+        if (rows && rows.length > 0) {
+          const mapped = rows.map((r, idx) => ({
+            id: r.ID || r.id || ("G" + idx),
+            titre: r.Titre || r.Title || r.titre || "",
+            auteur: r.Auteur || r.Author || r.auteur || "",
+            genre: r.Genre || r.genre || "Littérature",
+            formats: r.Formats || r.formats || "Papier, Poche, Ebook",
+            statut: r.Statut || r.Status || r.statut || "A lire",
+            note: Number(r.Note || r.note || 0),
+            similaires: r.Similaires || r.Similars || r.similaires || "",
+            annee: r.Annee || r.Year || r.annee || ""
+          })).filter(b => b.titre && b.titre !== "undefined");
+
+          if (mapped.length > 0) {
+            books = mapped;
+            saveLocal();
+            updateGenreOptions();
+            render();
+          }
+        }
+        statusText.textContent = "En ligne (" + books.length + " titres)";
+      }, () => {
+        statusText.textContent = "Prêt (" + books.length + " titres)";
+      });
+    }
+
+    function pushUpdateToGoogle(book) {
+      jsonpCall({
+        action: "update",
+        id: book.id,
+        titre: book.titre,
+        statut: book.statut,
+        note: book.note
+      });
+    }
+
+    function relancerSimilaires() {
+      const existingTitles = new Set(books.map(b => (b.titre || "").toLowerCase().trim()));
+      const favGenres = new Set(books.filter(b => Number(b.note) >= 4).map(b => b.genre));
+
+      let candidates = EXTRA_BOOKS.filter(b => !existingTitles.has(b.titre.toLowerCase().trim()));
+      if (favGenres.size > 0) {
+        candidates.sort((a, b) => (favGenres.has(b.genre) ? 1 : 0) - (favGenres.has(a.genre) ? 1 : 0));
+      }
+
+      const toAdd = candidates.slice(0, 20);
+      if (toAdd.length === 0) {
+        showBanner("Tous les ouvrages du catalogue complémentaire sont déjà dans votre liste.");
+        return;
+      }
+
+      toAdd.forEach((item, idx) => {
+        books.unshift({
+          id: "NEW_" + Date.now() + "_" + idx,
+          titre: item.titre,
+          auteur: item.auteur,
+          genre: item.genre,
+          formats: item.formats,
+          statut: "A lire",
+          note: 0,
+          similaires: item.similaires,
+          annee: item.annee
+        });
+      });
+
+      saveLocal();
+      updateGenreOptions();
+      currentTab = "a_lire";
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tabALire").classList.add("active");
+      render();
+      showBanner("✅ " + toAdd.length + " nouveaux livres ajoutés dans Propositions & À lire !");
+      jsonpCall({ action: "relance" });
+    }
+
+    function exportCSV() {
+      const headers = ["ID", "Titre", "Auteur", "Genre", "Formats", "Statut", "Note", "Similaires", "Annee"];
+      const lines = [headers.join(";")];
+      books.forEach(b => {
+        lines.push([
+          b.id, b.titre, b.auteur, b.genre, b.formats, b.statut, b.note, b.similaires, b.annee
+        ].map(v => '"' + String(v || "").replace(/"/g, '""') + '"').join(";"));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "matrice_livres_vf.csv";
+      a.click();
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentTab = btn.dataset.tab;
+        render();
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", render);
+    document.getElementById("genreFilter").addEventListener("change", render);
+    document.getElementById("formatFilter").addEventListener("change", render);
+    document.getElementById("sortSelect").addEventListener("change", render);
+    document.getElementById("btnRelance").addEventListener("click", relancerSimilaires);
+    document.getElementById("btnExport").addEventListener("click", exportCSV);
+    document.getElementById("btnSync").addEventListener("click", syncFromGoogle);
+
+    document.getElementById("btnSettings").addEventListener("click", () => {
+      const box = document.getElementById("configBox");
+      document.getElementById("urlInput").value = scriptUrl;
+      box.classList.toggle("open");
+    });
+
+    document.getElementById("btnSaveUrl").addEventListener("click", () => {
+      const val = document.getElementById("urlInput").value.trim();
+      if (val.startsWith("http")) {
+        scriptUrl = val;
+        try { localStorage.setItem(URL_KEY, val); } catch (e) {}
+        document.getElementById("configBox").classList.remove("open");
+        syncFromGoogle();
+      }
+    });
+
+    loadInitialState();
+    updateGenreOptions();
+    render();
+    syncFromGoogle();
+  </script>
 </body>
 </html>
