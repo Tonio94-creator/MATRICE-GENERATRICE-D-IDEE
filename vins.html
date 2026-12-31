@@ -4,529 +4,797 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#0f172a" />
-  <title>Vins & Cave</title>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Matrice Vins & Cave VF</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-hover: #263348;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #e11d48;
+      --bg: #0f0a0c;
+      --card: #1b1216;
+      --card-hover: #25181e;
+      --border: #3a232d;
+      --text: #f8f1f3;
+      --muted: #b59aa2;
+      --accent: #9f1239;
       --accent-hover: #be123c;
+      --gold: #f59e0b;
       --green: #10b981;
-      --amber: #f59e0b;
+      --blue: #3b82f6;
+      --purple: #8b5cf6;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 14px; max-width: 1200px; margin: 0 auto; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 40px; }
     header {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-      margin-bottom: 14px;
+      background: linear-gradient(135deg, #1f0d14 0%, #3b0d1e 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
     }
-    .header-left { display: flex; align-items: center; gap: 12px; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; max-width: 1200px; margin: 0 auto; flex-wrap: wrap; }
+    .left-nav { display: flex; align-items: center; gap: 10px; }
     .btn-home {
-      background: #334155; color: var(--text); text-decoration: none; padding: 8px 12px;
-      border-radius: 10px; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.1);
+      color: var(--text);
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: 1px solid rgba(255,255,255,0.15);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
-    .btn-home:hover { background: #475569; }
-    h1 { font-size: 20px; display: flex; align-items: center; gap: 8px; }
-    .header-right { display: flex; align-items: center; gap: 8px; }
-    .status-pill {
-      padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
-      display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(16,185,129,0.4);
-      background: rgba(16,185,129,0.12); color: #34d399;
+    .btn-home:hover { background: rgba(255,255,255,0.2); }
+    h1 { font-size: 1.2rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .status-group { display: flex; align-items: center; gap: 8px; }
+    .badge-status {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
     }
-    .status-pill.loading { border-color: rgba(245,158,11,0.4); background: rgba(245,158,11,0.12); color: #fbbf24; }
-    .status-pill.error { border-color: rgba(239,68,68,0.4); background: rgba(239,68,68,0.12); color: #f87171; }
+    .badge-status.warn {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
     .icon-btn {
-      background: #334155; color: var(--text); border: none; border-radius: 10px;
-      width: 36px; height: 36px; cursor: pointer; font-size: 16px; display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: var(--text);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
-    .icon-btn:hover { background: #475569; }
-    .config-box {
-      display: none; background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; margin-bottom: 14px; gap: 8px; flex-wrap: wrap;
+    .icon-btn:hover { background: rgba(255,255,255,0.2); }
+    .container { max-width: 1200px; margin: 0 auto; padding: 16px; }
+    .toast-banner {
+      background: #1e293b;
+      border: 1px solid #38bdf8;
+      color: #e0f2fe;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
-    .config-box.open { display: flex; }
-    .config-box input {
-      flex: 1; min-width: 220px; background: var(--bg); border: 1px solid var(--border);
-      color: var(--text); padding: 9px 12px; border-radius: 8px; font-size: 13px;
+    .toast-banner.show { display: flex; }
+    .config-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+      display: none;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-    .tabs {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
+    .config-panel.open { display: flex; }
+    .config-panel input {
+      flex: 1;
+      min-width: 240px;
+      background: #0f0a0c;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
     }
+    .actions-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
     .tab-btn {
-      background: var(--card); border: 1px solid var(--border); color: var(--muted);
-      padding: 12px 10px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; gap: 6px; transition: 0.15s;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
     }
-    .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .controls {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 12px; display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
     }
-    .controls input, .controls select {
-      background: var(--bg); border: 1px solid var(--border); color: var(--text);
-      padding: 10px 12px; border-radius: 10px; font-size: 14px; outline: none;
+    .btn-relance {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      color: #fff;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.3);
     }
-    .controls input { flex: 2; min-width: 200px; }
-    .controls select { flex: 1; min-width: 150px; }
-    .action-bar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px;
+    .btn-relance:hover { filter: brightness(1.1); }
+    .btn-relance:disabled { opacity: 0.6; cursor: wait; }
+    .filters {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 10px;
+      margin-bottom: 18px;
     }
-    .count-label { color: var(--muted); font-size: 14px; font-weight: 500; }
-    .action-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-    .btn-primary {
-      background: var(--accent); color: #fff; border: none; padding: 10px 16px; border-radius: 10px;
-      font-weight: 700; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    @media (max-width: 768px) {
+      .filters { grid-template-columns: 1fr; }
     }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
-    .btn-secondary {
-      background: #334155; color: var(--text); border: none; padding: 10px 14px; border-radius: 10px;
-      font-weight: 600; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    .filters input, .filters select {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
     }
-    .btn-secondary:hover { background: #475569; }
+    .btn-csv {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
     .grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
     }
-    .wine-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s, border-color 0.15s;
     }
-    .wine-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .wine-title { font-size: 17px; font-weight: 700; line-height: 1.3; }
-    .badge-color {
-      padding: 4px 9px; border-radius: 8px; font-size: 12px; font-weight: 700; white-space: nowrap;
-      background: rgba(225,29,72,0.18); color: #fda4af; border: 1px solid rgba(225,29,72,0.35);
+    .card:hover { border-color: #70384c; transform: translateY(-2px); }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-title { font-size: 1.08rem; font-weight: 700; color: #fff; line-height: 1.3; }
+    .year-badge {
+      background: rgba(255,255,255,0.08);
+      color: var(--muted);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
     }
-    .badge-color.blanc { background: rgba(245,158,11,0.16); color: #fcd34d; border-color: rgba(245,158,11,0.35); }
-    .badge-color.rose { background: rgba(244,114,182,0.16); color: #f9a8d4; border-color: rgba(244,114,182,0.35); }
-    .badge-color.effervescent { background: rgba(56,189,248,0.16); color: #7dd3fc; border-color: rgba(56,189,248,0.35); }
-    .meta { font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
-    .meta strong { color: #cbd5e1; }
-    .stars { display: flex; gap: 4px; align-items: center; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .tag {
+      font-size: 0.75rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+      background: rgba(159, 18, 57, 0.25);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.3);
+    }
+    .tag.region {
+      background: rgba(59, 130, 246, 0.15);
+      color: #93c5fd;
+      border-color: rgba(59, 130, 246, 0.3);
+    }
+    .info-line { font-size: 0.85rem; color: var(--muted); line-height: 1.45; }
+    .info-line strong { color: #e2d1d6; }
+    .stars { display: flex; gap: 4px; align-items: center; margin-top: 4px; }
     .star {
-      background: none; border: none; font-size: 22px; cursor: pointer; color: #475569; padding: 0 2px;
+      font-size: 1.35rem;
+      cursor: pointer;
+      color: #4b363d;
+      transition: color 0.15s, transform 0.1s;
+      user-select: none;
     }
-    .star.filled { color: #fbbf24; }
-    .card-actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; border-top: 1px solid var(--border); }
-    .card-btn {
-      flex: 1; min-width: 90px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--bg); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
-      text-align: center; text-decoration: none;
+    .star.active { color: var(--gold); }
+    .star:hover { transform: scale(1.15); }
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.07);
     }
-    .card-btn:hover { background: #334155; }
-    .card-btn.cave { border-color: rgba(168,85,247,0.45); color: #d8b4fe; }
-    .card-btn.done { border-color: rgba(16,185,129,0.45); color: #6ee7b7; }
+    .btn-action {
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .btn-action:hover { background: rgba(255,255,255,0.12); }
+    .btn-action.cave { border-color: rgba(139, 92, 246, 0.45); color: #c4b5fd; background: rgba(139, 92, 246, 0.12); }
+    .btn-action.done { border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; background: rgba(16, 185, 129, 0.12); }
+    .btn-action.vivino { grid-column: span 2; border-color: rgba(244, 63, 94, 0.4); color: #fda4af; }
     .empty-state {
-      grid-column: 1 / -1; background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 40px 20px; text-align: center; color: var(--muted); font-size: 15px;
-    }
-    .toast {
-      position: fixed; bottom: 18px; right: 18px; background: #1e293b; border: 1px solid #475569;
-      color: #fff; padding: 12px 16px; border-radius: 10px; font-size: 14px; font-weight: 600;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.4); display: none; z-index: 999;
-    }
-    @media (max-width: 640px) {
-      .tabs { grid-template-columns: 1fr; }
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      color: var(--muted);
     }
   </style>
 </head>
 <body>
+  <header>
+    <div class="top-bar">
+      <div class="left-nav">
+        <a href="index.html" class="btn-home">🏠 Accueil</a>
+        <h1>🍷 Matrice Vins & Cave</h1>
+      </div>
+      <div class="status-group">
+        <span id="statusBadge" class="badge-status">🟢 En ligne (25 titres)</span>
+        <button class="icon-btn" onclick="syncFromGoogle(true)" title="Actualiser">🔄</button>
+        <button class="icon-btn" onclick="toggleConfig()" title="Paramètres URL">⚙️</button>
+      </div>
+    </div>
+  </header>
 
-<header>
-  <div class="header-left">
-    <a href="index.html" class="btn-home">🏠 Accueil</a>
-    <h1>🍷 Vins & Cave</h1>
+  <div class="container">
+    <div id="toastBanner" class="toast-banner">
+      <span id="toastText"></span>
+      <button onclick="hideToast()" style="background:none;border:none;color:#fff;font-weight:bold;cursor:pointer;">✕</button>
+    </div>
+
+    <div id="configPanel" class="config-panel">
+      <input type="text" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+      <button class="btn-relance" onclick="saveScriptUrl()">Connecter</button>
+    </div>
+
+    <div class="actions-bar">
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-discover" onclick="setTab('discover')">📋 À découvrir (<span id="count-discover">0</span>)</button>
+        <button class="tab-btn" id="tab-cave" onclick="setTab('cave')">🍾 Dans ma cave (<span id="count-cave">0</span>)</button>
+        <button class="tab-btn" id="tab-done" onclick="setTab('done')">✅ Déjà dégusté (<span id="count-done">0</span>)</button>
+      </div>
+      <button class="btn-relance" id="btnRelance" onclick="relancerSimilaires()">✨ Relancer 20 similaires (selon notes)</button>
+    </div>
+
+    <div class="filters">
+      <input type="text" id="searchInput" placeholder="Rechercher un vin, cépage, accord mets-vins..." oninput="render()" />
+      <select id="colorFilter" onchange="render()">
+        <option value="">Toutes les couleurs</option>
+        <option value="Rouge">Rouge</option>
+        <option value="Blanc">Blanc</option>
+        <option value="Rosé">Rosé</option>
+        <option value="Effervescent">Effervescent</option>
+      </select>
+      <select id="regionFilter" onchange="render()">
+        <option value="">Toutes les régions</option>
+      </select>
+      <button class="btn-csv" onclick="exportCSV()">📥 CSV</button>
+    </div>
+
+    <div id="grid" class="grid"></div>
   </div>
-  <div class="header-right">
-    <div id="statusPill" class="status-pill">🟢 En ligne (25 titres)</div>
-    <button class="icon-btn" onclick="syncFromGoogle()" title="Actualiser">🔄</button>
-    <button class="icon-btn" onclick="toggleConfig()" title="Paramètres URL">⚙️</button>
-  </div>
-</header>
 
-<div id="configBox" class="config-box">
-  <input type="text" id="urlInput" placeholder="https://script.google.com/macros/s/.../exec" />
-  <button class="btn-primary" onclick="saveUrl()">Connecter</button>
-</div>
+  <script>
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby0scpwL7CKN4CLEGqcyTgfJ_JcwwZ40lxDXzEiTCpjAUg76lKW3uZT-8ayU8xbssaS/exec";
+    const STORAGE_KEY_URL = "matrice_vins_script_url_v5";
+    const STORAGE_KEY_DATA = "matrice_vins_items_v5";
 
-<div class="tabs">
-  <button class="tab-btn active" id="tab-discover" onclick="setTab('discover')">📋 À découvrir (<span id="count-discover">0</span>)</button>
-  <button class="tab-btn" id="tab-cave" onclick="setTab('cave')">🍾 Dans ma cave (<span id="count-cave">0</span>)</button>
-  <button class="tab-btn" id="tab-done" onclick="setTab('done')">✅ Déjà dégusté (<span id="count-done">0</span>)</button>
-</div>
+    const FALLBACK_WINES = [
+      {id:"1",nom:"Châteauneuf-du-Pape",region:"Vallée du Rhône",couleur:"Rouge",cepages:"Grenache, Syrah, Mourvèdre",accords:"Gibier, Viande rouge, Fromages affinés",statut:"A deguster",note:0,similaires:"Gigondas, Vacqueyras",millesime:2020},
+      {id:"2",nom:"Saint-Émilion Grand Cru",region:"Bordeaux",couleur:"Rouge",cepages:"Merlot, Cabernet Franc",accords:"Entrecôte, Magret de canard",statut:"A deguster",note:0,similaires:"Pomerol, Lalande-de-Pomerol",millesime:2019},
+      {id:"3",nom:"Pauillac",region:"Bordeaux",couleur:"Rouge",cepages:"Cabernet Sauvignon, Merlot",accords:"Agneau rôti, Côte de bœuf",statut:"A deguster",note:0,similaires:"Saint-Julien, Margaux",millesime:2018},
+      {id:"4",nom:"Gevrey-Chambertin",region:"Bourgogne",couleur:"Rouge",cepages:"Pinot Noir",accords:"Bœuf bourguignon, Volaille rôtie",statut:"A deguster",note:0,similaires:"Nuits-Saint-Georges, Pommard",millesime:2020},
+      {id:"5",nom:"Côte-Rôtie",region:"Vallée du Rhône",couleur:"Rouge",cepages:"Syrah, Viognier",accords:"Viandes grillées, Gibier à plumes",statut:"A deguster",note:0,similaires:"Saint-Joseph, Crozes-Hermitage",millesime:2020},
+      {id:"6",nom:"Morgon Côte du Py",region:"Beaujolais",couleur:"Rouge",cepages:"Gamay",accords:"Charcuterie, Poulet rôti, Terrines",statut:"A deguster",note:0,similaires:"Fleurie, Moulin-à-Vent",millesime:2022},
+      {id:"7",nom:"Chinon",region:"Vallée de la Loire",couleur:"Rouge",cepages:"Cabernet Franc",accords:"Viandes blanches, Grillades, Chèvre",statut:"A deguster",note:0,similaires:"Saint-Nicolas-de-Bourgueil, Saumur-Champigny",millesime:2021},
+      {id:"8",nom:"Pic Saint-Loup",region:"Languedoc",couleur:"Rouge",cepages:"Syrah, Grenache",accords:"Côtelettes d'agneau, Cuisine méditerranéenne",statut:"A deguster",note:0,similaires:"Terrasses du Larzac, Faugères",millesime:2021},
+      {id:"9",nom:"Cahors",region:"Sud-Ouest",couleur:"Rouge",cepages:"Malbec",accords:"Cassoulet, Confit de canard",statut:"A deguster",note:0,similaires:"Madiran, Fronton",millesime:2020},
+      {id:"10",nom:"Meursault",region:"Bourgogne",couleur:"Blanc",cepages:"Chardonnay",accords:"Poissons en sauce, Risotto, Volaille à la crème",statut:"A deguster",note:0,similaires:"Puligny-Montrachet, Chassagne-Montrachet",millesime:2021},
+      {id:"11",nom:"Chablis Premier Cru",region:"Bourgogne",couleur:"Blanc",cepages:"Chardonnay",accords:"Huîtres, Fruits de mer, Poissons grillés",statut:"A deguster",note:0,similaires:"Petit Chablis, Pouilly-Fuissé",millesime:2022},
+      {id:"12",nom:"Sancerre Blanc",region:"Vallée de la Loire",couleur:"Blanc",cepages:"Sauvignon Blanc",accords:"Fromage de chèvre (Crottin), Fruits de mer",statut:"A deguster",note:0,similaires:"Pouilly-Fumé, Menetou-Salon",millesime:2023},
+      {id:"13",nom:"Condrieu",region:"Vallée du Rhône",couleur:"Blanc",cepages:"Viognier",accords:"Cuisine asiatique, Poissons nobles, Foie gras",statut:"A deguster",note:0,similaires:"Saint-Péray, Crozes-Hermitage Blanc",millesime:2022},
+      {id:"14",nom:"Riesling Grand Cru",region:"Alsace",couleur:"Blanc",cepages:"Riesling",accords:"Choucroute, Poissons, Cuisine épicée",statut:"A deguster",note:0,similaires:"Pinot Gris d'Alsace, Sylvaner",millesime:2021},
+      {id:"15",nom:"Jurançon Sec",region:"Sud-Ouest",couleur:"Blanc",cepages:"Gros Manseng, Petit Manseng",accords:"Poissons grillés, Fromages des Pyrénées",statut:"A deguster",note:0,similaires:"Pacherenc du Vic-Bilh Sec, Irouléguy Blanc",millesime:2022},
+      {id:"16",nom:"Sauternes",region:"Bordeaux",couleur:"Blanc Liquoreux",cepages:"Sémillon, Sauvignon",accords:"Foie gras, Roquefort, Desserts aux fruits",statut:"A deguster",note:0,similaires:"Monbazillac, Coteaux du Layon",millesime:2018},
+      {id:"17",nom:"Gewurztraminer Vendanges Tardives",region:"Alsace",couleur:"Blanc Moelleux",cepages:"Gewurztraminer",accords:"Foie gras, Munsters, Cuisine exotique",statut:"A deguster",note:0,similaires:"Pinot Gris Vendanges Tardives, Jurançon Moelleux",millesime:2019},
+      {id:"18",nom:"Côtes de Provence",region:"Provence",couleur:"Rosé",cepages:"Grenache, Cinsault, Syrah",accords:"Salades d'été, Grillades, Cuisine méditerranéenne",statut:"A deguster",note:0,similaires:"Bandol Rosé, Coteaux d'Aix-en-Provence",millesime:2023},
+      {id:"19",nom:"Tavel",region:"Vallée du Rhône",couleur:"Rosé",cepages:"Grenache, Cinsault",accords:"Paella, Viandes blanches grillées",statut:"A deguster",note:0,similaires:"Lirac Rosé, Bandol Rosé",millesime:2023},
+      {id:"20",nom:"Champagne Blanc de Blancs",region:"Champagne",couleur:"Effervescent",cepages:"Chardonnay",accords:"Apéritif, Saint-Jacques, Fruits de mer",statut:"A deguster",note:0,similaires:"Crémant de Bourgogne, Crémant de Loire",millesime:2018},
+      {id:"21",nom:"Champagne Brut Rosé",region:"Champagne",couleur:"Effervescent",cepages:"Pinot Noir, Chardonnay",accords:"Apéritif, Saumon, Desserts aux fruits rouges",statut:"A deguster",note:0,similaires:"Crémant d'Alsace Rosé",millesime:2019},
+      {id:"22",nom:"Barolo",region:"Italie (Piémont)",couleur:"Rouge",cepages:"Nebbiolo",accords:"Viandes braisées, Truffe, Risotto",statut:"A deguster",note:0,similaires:"Barbaresco, Brunello di Montalcino",millesime:2019},
+      {id:"23",nom:"Chianti Classico Riserva",region:"Italie (Toscane)",couleur:"Rouge",cepages:"Sangiovese",accords:"Pâtes fraîches, Viandes grillées, Parmesan",statut:"A deguster",note:0,similaires:"Montepulciano d'Abruzzo, Valpolicella",millesime:2020},
+      {id:"24",nom:"Rioja Reserva",region:"Espagne",couleur:"Rouge",cepages:"Tempranillo",accords:"Agneau, Tapas, Charcuterie ibérique",statut:"A deguster",note:0,similaires:"Ribera del Duero, Priorat",millesime:2018},
+      {id:"25",nom:"Mendoza Malbec",region:"Argentine",couleur:"Rouge",cepages:"Malbec",accords:"Viande rouge grillée (Asado), Empanadas",statut:"A deguster",note:0,similaires:"Cahors, Carménère Chili",millesime:2021}
+    ];
 
-<div class="controls">
-  <input type="text" id="searchInput" placeholder="🔍 Appellation, cépage, accord mets..." oninput="render()" />
-  <select id="colorFilter" onchange="render()">
-    <option value="">Toutes les couleurs</option>
-    <option value="Rouge">Rouge</option>
-    <option value="Blanc">Blanc</option>
-    <option value="Rosé">Rosé</option>
-    <option value="Effervescent">Effervescent</option>
-  </select>
-  <select id="regionFilter" onchange="render()">
-    <option value="">Toutes les régions</option>
-  </select>
-  <select id="sortSelect" onchange="render()">
-    <option value="affinity">✨ Pertinence (selon mes notes)</option>
-    <option value="note">⭐ Meilleures notes</option>
-    <option value="year">📅 Millésime récent</option>
-    <option value="alpha">🔤 Alphabétique</option>
-  </select>
-</div>
+    const EXTENDED_WINE_CATALOG = [
+      {nom:"Gigondas",region:"Vallée du Rhône",couleur:"Rouge",cepages:"Grenache, Syrah, Mourvèdre",accords:"Gigot d'agneau, Daube provençale",similaires:"Châteauneuf-du-Pape, Vacqueyras",millesime:2020},
+      {nom:"Vacqueyras",region:"Vallée du Rhône",couleur:"Rouge",cepages:"Grenache, Syrah",accords:"Viandes grillées, Fromages affinés",similaires:"Gigondas, Cairanne",millesime:2021},
+      {nom:"Saint-Joseph",region:"Vallée du Rhône",couleur:"Rouge",cepages:"Syrah",accords:"Magret de canard, Travers de porc",similaires:"Crozes-Hermitage, Côte-Rôtie",millesime:2021},
+      {nom:"Crozes-Hermitage",region:"Vallée du Rhône",couleur:"Rouge",cepages:"Syrah",accords:"Charcuterie fine, Entrecôte",similaires:"Saint-Joseph, Cornas",millesime:2022},
+      {nom:"Cornas",region:"Vallée du Rhône",couleur:"Rouge",cepages:"Syrah",accords:"Gibier, Côte de bœuf maturée",similaires:"Hermitage, Côte-Rôtie",millesime:2019},
+      {nom:"Pomerol",region:"Bordeaux",couleur:"Rouge",cepages:"Merlot, Cabernet Franc",accords:"Tournedos Rossini, Volaille truffée",similaires:"Saint-Émilion Grand Cru, Lalande-de-Pomerol",millesime:2018},
+      {nom:"Margaux",region:"Bordeaux",couleur:"Rouge",cepages:"Cabernet Sauvignon, Merlot",accords:"Filet de bœuf, Agneau de Pauillac",similaires:"Pauillac, Saint-Julien",millesime:2018},
+      {nom:"Saint-Julien",region:"Bordeaux",couleur:"Rouge",cepages:"Cabernet Sauvignon, Merlot",accords:"Carré d'agneau, Cèpes poêlés",similaires:"Pauillac, Saint-Estèphe",millesime:2019},
+      {nom:"Saint-Estèphe",region:"Bordeaux",couleur:"Rouge",cepages:"Cabernet Sauvignon, Merlot",accords:"Côte de bœuf, Fromages à pâte dure",similaires:"Pauillac, Haut-Médoc",millesime:2019},
+      {nom:"Pessac-Léognan",region:"Bordeaux",couleur:"Rouge",cepages:"Cabernet Sauvignon, Merlot",accords:"Canard rôti, Viandes en sauce",similaires:"Graves, Saint-Émilion",millesime:2020},
+      {nom:"Pommard",region:"Bourgogne",couleur:"Rouge",cepages:"Pinot Noir",accords:"Gibier à poils, Bœuf braisé, Époisses",similaires:"Volnay, Gevrey-Chambertin",millesime:2020},
+      {nom:"Volnay",region:"Bourgogne",couleur:"Rouge",cepages:"Pinot Noir",accords:"Volaille rôtie, Veau aux morilles",similaires:"Pommard, Chambolle-Musigny",millesime:2020},
+      {nom:"Nuits-Saint-Georges",region:"Bourgogne",couleur:"Rouge",cepages:"Pinot Noir",accords:"Canard aux cerises, Fromages affinés",similaires:"Gevrey-Chambertin, Vosne-Romanée",millesime:2019},
+      {nom:"Chambolle-Musigny",region:"Bourgogne",couleur:"Rouge",cepages:"Pinot Noir",accords:"Filet mignon, Ris de veau",similaires:"Volnay, Morey-Saint-Denis",millesime:2020},
+      {nom:"Beaune Premier Cru",region:"Bourgogne",couleur:"Rouge",cepages:"Pinot Noir",accords:"Coq au vin, Bœuf bourguignon",similaires:"Pommard, Savigny-lès-Beaune",millesime:2021},
+      {nom:"Fleurie",region:"Beaujolais",couleur:"Rouge",cepages:"Gamay",accords:"Poulet fermier, Terrine de campagne",similaires:"Morgon, Brouilly",millesime:2022},
+      {nom:"Moulin-à-Vent",region:"Beaujolais",couleur:"Rouge",cepages:"Gamay",accords:"Entrecôte, Fromages affinés",similaires:"Morgon Côte du Py, Juliénas",millesime:2021},
+      {nom:"Saumur-Champigny",region:"Vallée de la Loire",couleur:"Rouge",cepages:"Cabernet Franc",accords:"Rillauds d'Anjou, Viandes grillées",similaires:"Chinon, Bourgueil",millesime:2022},
+      {nom:"Saint-Nicolas-de-Bourgueil",region:"Vallée de la Loire",couleur:"Rouge",cepages:"Cabernet Franc",accords:"Charcuterie, Volaille rôtie",similaires:"Chinon, Saumur-Champigny",millesime:2022},
+      {nom:"Terrasses du Larzac",region:"Languedoc",couleur:"Rouge",cepages:"Syrah, Grenache, Mourvèdre",accords:"Agneau aux herbes, Grillades",similaires:"Pic Saint-Loup, Faugères",millesime:2021},
+      {nom:"Faugères",region:"Languedoc",couleur:"Rouge",cepages:"Syrah, Grenache, Carignan",accords:"Cassoulet, Viandes mijotées",similaires:"Pic Saint-Loup, Saint-Chinian",millesime:2021},
+      {nom:"Madiran",region:"Sud-Ouest",couleur:"Rouge",cepages:"Tannat, Cabernet Franc",accords:"Confit de canard, Magret grillé",similaires:"Cahors, Irouléguy",millesime:2020},
+      {nom:"Puligny-Montrachet",region:"Bourgogne",couleur:"Blanc",cepages:"Chardonnay",accords:"Homard, Turbot, Volaille à la crème",similaires:"Meursault, Chassagne-Montrachet",millesime:2020},
+      {nom:"Chassagne-Montrachet",region:"Bourgogne",couleur:"Blanc",cepages:"Chardonnay",accords:"Saint-Jacques poêlées, Risotto aux truffes",similaires:"Meursault, Puligny-Montrachet",millesime:2021},
+      {nom:"Pouilly-Fuissé",region:"Bourgogne",couleur:"Blanc",cepages:"Chardonnay",accords:"Poissons en sauce, Fromage de chèvre",similaires:"Chablis Premier Cru, Saint-Véran",millesime:2022},
+      {nom:"Pouilly-Fumé",region:"Vallée de la Loire",couleur:"Blanc",cepages:"Sauvignon Blanc",accords:"Fruits de mer, Crottin de Chavignol",similaires:"Sancerre Blanc, Menetou-Salon",millesime:2023},
+      {nom:"Vouvray Sec",region:"Vallée de la Loire",couleur:"Blanc",cepages:"Chenin Blanc",accords:"Poissons de rivière, Volaille blanche",similaires:"Montlouis-sur-Loire, Savennières",millesime:2022},
+      {nom:"Savennières",region:"Vallée de la Loire",couleur:"Blanc",cepages:"Chenin Blanc",accords:"Poissons nobles, Cuisine gastronomique",similaires:"Vouvray, Anjou Blanc",millesime:2021},
+      {nom:"Pinot Gris Grand Cru",region:"Alsace",couleur:"Blanc",cepages:"Pinot Gris",accords:"Foie gras poêlé, Risotto aux champignons",similaires:"Riesling Grand Cru, Gewurztraminer",millesime:2021},
+      {nom:"Crémant d'Alsace Brut",region:"Alsace",couleur:"Effervescent",cepages:"Pinot Blanc, Auxerrois",accords:"Apéritif, Tartes salées, Fruits de mer",similaires:"Crémant de Bourgogne, Champagne",millesime:2022},
+      {nom:"Crémant de Bourgogne",region:"Bourgogne",couleur:"Effervescent",cepages:"Chardonnay, Pinot Noir",accords:"Apéritif, Gougères, Huîtres",similaires:"Champagne Blanc de Blancs, Crémant de Loire",millesime:2022},
+      {nom:"Bandol Rosé",region:"Provence",couleur:"Rosé",cepages:"Mourvèdre, Grenache, Cinsault",accords:"Bouillabaisse, Cuisine méditerranéenne, Grillades",similaires:"Côtes de Provence, Tavel",millesime:2023},
+      {nom:"Barbaresco",region:"Italie (Piémont)",couleur:"Rouge",cepages:"Nebbiolo",accords:"Pâtes à la truffe, Viandes rôties",similaires:"Barolo, Brunello di Montalcino",millesime:2020},
+      {nom:"Brunello di Montalcino",region:"Italie (Toscane)",couleur:"Rouge",cepages:"Sangiovese Grosso",accords:"Bistecca alla Fiorentina, Pecorino affiné",similaires:"Chianti Classico Riserva, Barolo",millesime:2018},
+      {nom:"Ribera del Duero Crianza",region:"Espagne",couleur:"Rouge",cepages:"Tempranillo",accords:"Agneau rôti, Charcuterie ibérique",similaires:"Rioja Reserva, Toro",millesime:2020}
+    ];
 
-<div class="action-bar">
-  <div class="count-label" id="displayCount">Affichage de 0 vin</div>
-  <div class="action-buttons">
-    <button class="btn-primary" id="btnRelance" onclick="triggerRelance()">✨ Relancer 20 similaires (selon notes)</button>
-    <button class="btn-secondary" onclick="exportCSV()">📥 Exporter CSV</button>
-  </div>
-</div>
+    let scriptUrl = DEFAULT_SCRIPT_URL;
+    try {
+      const savedUrl = localStorage.getItem(STORAGE_KEY_URL);
+      if (savedUrl && savedUrl.startsWith("https://script.google.com/")) scriptUrl = savedUrl;
+    } catch (e) {}
 
-<div class="grid" id="grid"></div>
-<div class="toast" id="toast"></div>
+    let items = [...FALLBACK_WINES];
+    try {
+      const savedItems = localStorage.getItem(STORAGE_KEY_DATA);
+      if (savedItems) {
+        const parsed = JSON.parse(savedItems);
+        if (Array.isArray(parsed) && parsed.length > 0) items = parsed;
+      }
+    } catch (e) {}
 
-<script>
-  const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby0scpwL7CKN4CLEGqcyTgfJ_JcwwZ40lxDXzEiTCpjAUg76lKW3uZT-8ayU8xbssaS/exec";
-  let scriptUrl = DEFAULT_SCRIPT_URL;
-  try {
-    const saved = localStorage.getItem("vins_script_url");
-    if (saved && saved.startsWith("https://script.google.com/")) scriptUrl = saved;
-  } catch (e) {}
+    let currentTab = "discover";
 
-  const FALLBACK_DATA = [
-    {id:"1",nom:"Châteauneuf-du-Pape",region:"Vallée du Rhône",couleur:"Rouge",cepages:"Grenache, Syrah, Mourvèdre",accords:"Gibier, Viande rouge, Fromages affinés",statut:"A deguster",note:0,similaires:"Gigondas, Vacqueyras",millesime:2020},
-    {id:"2",nom:"Saint-Émilion Grand Cru",region:"Bordeaux",couleur:"Rouge",cepages:"Merlot, Cabernet Franc",accords:"Entrecôte, Magret de canard",statut:"A deguster",note:0,similaires:"Pomerol, Lalande-de-Pomerol",millesime:2019},
-    {id:"3",nom:"Pauillac",region:"Bordeaux",couleur:"Rouge",cepages:"Cabernet Sauvignon, Merlot",accords:"Agneau rôti, Côte de bœuf",statut:"A deguster",note:0,similaires:"Saint-Julien, Margaux",millesime:2018},
-    {id:"4",nom:"Gevrey-Chambertin",region:"Bourgogne",couleur:"Rouge",cepages:"Pinot Noir",accords:"Bœuf bourguignon, Volaille rôtie",statut:"A deguster",note:0,similaires:"Nuits-Saint-Georges, Pommard",millesime:2020},
-    {id:"5",nom:"Côte-Rôtie",region:"Vallée du Rhône",couleur:"Rouge",cepages:"Syrah, Viognier",accords:"Viandes grillées, Gibier à plumes",statut:"A deguster",note:0,similaires:"Saint-Joseph, Crozes-Hermitage",millesime:2020},
-    {id:"6",nom:"Morgon Côte du Py",region:"Beaujolais",couleur:"Rouge",cepages:"Gamay",accords:"Charcuterie, Poulet rôti, Terrines",statut:"A deguster",note:0,similaires:"Fleurie, Moulin-à-Vent",millesime:2022},
-    {id:"7",nom:"Chinon",region:"Vallée de la Loire",couleur:"Rouge",cepages:"Cabernet Franc",accords:"Viandes blanches, Grillades, Chèvre",statut:"A deguster",note:0,similaires:"Saint-Nicolas-de-Bourgueil, Saumur-Champigny",millesime:2021},
-    {id:"8",nom:"Pic Saint-Loup",region:"Languedoc",couleur:"Rouge",cepages:"Syrah, Grenache",accords:"Côtelettes d'agneau, Cuisine méditerranéenne",statut:"A deguster",note:0,similaires:"Terrasses du Larzac, Faugères",millesime:2021},
-    {id:"9",nom:"Cahors",region:"Sud-Ouest",couleur:"Rouge",cepages:"Malbec",accords:"Cassoulet, Confit de canard",statut:"A deguster",note:0,similaires:"Madiran, Fronton",millesime:2020},
-    {id:"10",nom:"Meursault",region:"Bourgogne",couleur:"Blanc",cepages:"Chardonnay",accords:"Poissons en sauce, Risotto, Volaille à la crème",statut:"A deguster",note:0,similaires:"Puligny-Montrachet, Chassagne-Montrachet",millesime:2021},
-    {id:"11",nom:"Chablis Premier Cru",region:"Bourgogne",couleur:"Blanc",cepages:"Chardonnay",accords:"Huîtres, Fruits de mer, Poissons grillés",statut:"A deguster",note:0,similaires:"Petit Chablis, Pouilly-Fuissé",millesime:2022},
-    {id:"12",nom:"Sancerre Blanc",region:"Vallée de la Loire",couleur:"Blanc",cepages:"Sauvignon Blanc",accords:"Fromage de chèvre (Crottin), Fruits de mer",statut:"A deguster",note:0,similaires:"Pouilly-Fumé, Menetou-Salon",millesime:2023},
-    {id:"13",nom:"Condrieu",region:"Vallée du Rhône",couleur:"Blanc",cepages:"Viognier",accords:"Cuisine asiatique, Poissons nobles, Foie gras",statut:"A deguster",note:0,similaires:"Saint-Péray, Crozes-Hermitage Blanc",millesime:2022},
-    {id:"14",nom:"Riesling Grand Cru",region:"Alsace",couleur:"Blanc",cepages:"Riesling",accords:"Choucroute, Poissons, Cuisine épicée",statut:"A deguster",note:0,similaires:"Pinot Gris d'Alsace, Sylvaner",millesime:2021},
-    {id:"15",nom:"Jurançon Sec",region:"Sud-Ouest",couleur:"Blanc",cepages:"Gros Manseng, Petit Manseng",accords:"Poissons grillés, Fromages des Pyrénées",statut:"A deguster",note:0,similaires:"Pacherenc du Vic-Bilh Sec, Irouléguy Blanc",millesime:2022},
-    {id:"16",nom:"Sauternes",region:"Bordeaux",couleur:"Blanc Liquoreux",cepages:"Sémillon, Sauvignon",accords:"Foie gras, Roquefort, Desserts aux fruits",statut:"A deguster",note:0,similaires:"Monbazillac, Coteaux du Layon",millesime:2018},
-    {id:"17",nom:"Gewurztraminer Vendanges Tardives",region:"Alsace",couleur:"Blanc Moelleux",cepages:"Gewurztraminer",accords:"Foie gras, Munsters, Cuisine exotique",statut:"A deguster",note:0,similaires:"Pinot Gris Vendanges Tardives, Jurançon Moelleux",millesime:2019},
-    {id:"18",nom:"Côtes de Provence",region:"Provence",couleur:"Rosé",cepages:"Grenache, Cinsault, Syrah",accords:"Salades d'été, Grillades, Cuisine méditerranéenne",statut:"A deguster",note:0,similaires:"Bandol Rosé, Coteaux d'Aix-en-Provence",millesime:2023},
-    {id:"19",nom:"Tavel",region:"Vallée du Rhône",couleur:"Rosé",cepages:"Grenache, Cinsault",accords:"Paella, Viandes blanches grillées",statut:"A deguster",note:0,similaires:"Lirac Rosé, Bandol Rosé",millesime:2023},
-    {id:"20",nom:"Champagne Blanc de Blancs",region:"Champagne",couleur:"Effervescent",cepages:"Chardonnay",accords:"Apéritif, Saint-Jacques, Fruits de mer",statut:"A deguster",note:0,similaires:"Crémant de Bourgogne, Crémant de Loire",millesime:2018},
-    {id:"21",nom:"Champagne Brut Rosé",region:"Champagne",couleur:"Effervescent",cepages:"Pinot Noir, Chardonnay",accords:"Apéritif, Saumon, Desserts aux fruits rouges",statut:"A deguster",note:0,similaires:"Crémant d'Alsace Rosé",millesime:2019},
-    {id:"22",nom:"Barolo",region:"Italie (Piémont)",couleur:"Rouge",cepages:"Nebbiolo",accords:"Viandes braisées, Truffe, Risotto",statut:"A deguster",note:0,similaires:"Barbaresco, Brunello di Montalcino",millesime:2019},
-    {id:"23",nom:"Chianti Classico Riserva",region:"Italie (Toscane)",couleur:"Rouge",cepages:"Sangiovese",accords:"Pâtes fraîches, Viandes grillées, Parmesan",statut:"A deguster",note:0,similaires:"Montepulciano d'Abruzzo, Valpolicella",millesime:2020},
-    {id:"24",nom:"Rioja Reserva",region:"Espagne",couleur:"Rouge",cepages:"Tempranillo",accords:"Agneau, Tapas, Charcuterie ibérique",statut:"A deguster",note:0,similaires:"Ribera del Duero, Priorat",millesime:2018},
-    {id:"25",nom:"Mendoza Malbec",region:"Argentine",couleur:"Rouge",cepages:"Malbec",accords:"Viande rouge grillée (Asado), Empanadas",statut:"A deguster",note:0,similaires:"Cahors, Carménère Chili",millesime:2021}
-  ];
+    function showToast(msg) {
+      const el = document.getElementById("toastBanner");
+      document.getElementById("toastText").textContent = msg;
+      el.classList.add("show");
+    }
+    function hideToast() {
+      document.getElementById("toastBanner").classList.remove("show");
+    }
 
-  let items = [...FALLBACK_DATA];
-  let currentTab = "discover";
+    function toggleConfig() {
+      const panel = document.getElementById("configPanel");
+      panel.classList.toggle("open");
+      document.getElementById("scriptUrlInput").value = scriptUrl;
+    }
 
-  function showToast(msg) {
-    const t = document.getElementById("toast");
-    t.textContent = msg;
-    t.style.display = "block";
-    clearTimeout(t._timer);
-    t._timer = setTimeout(() => { t.style.display = "none"; }, 3500);
-  }
-
-  function setStatus(type, text) {
-    const pill = document.getElementById("statusPill");
-    pill.className = "status-pill" + (type ? " " + type : "");
-    pill.textContent = text;
-  }
-
-  function toggleConfig() {
-    const box = document.getElementById("configBox");
-    box.classList.toggle("open");
-    document.getElementById("urlInput").value = scriptUrl;
-  }
-
-  function saveUrl() {
-    const val = document.getElementById("urlInput").value.trim();
-    if (val) {
+    function saveScriptUrl() {
+      const val = document.getElementById("scriptUrlInput").value.trim();
+      if (!val.startsWith("https://script.google.com/")) {
+        showToast("⚠️ L'URL doit commencer par https://script.google.com/macros/s/...");
+        return;
+      }
       scriptUrl = val;
-      try { localStorage.setItem("vins_script_url", val); } catch (e) {}
-      document.getElementById("configBox").classList.remove("open");
-      syncFromGoogle();
+      try { localStorage.setItem(STORAGE_KEY_URL, scriptUrl); } catch (e) {}
+      document.getElementById("configPanel").classList.remove("open");
+      syncFromGoogle(true);
     }
-  }
 
-  function setTab(tab) {
-    currentTab = tab;
-    ["discover", "cave", "done"].forEach(t => {
-      document.getElementById("tab-" + t).classList.toggle("active", t === tab);
-    });
-    render();
-  }
+    function normalizeItem(raw, idx) {
+      return {
+        id: String(raw.id || raw.ID || (idx + 1)),
+        nom: String(raw.nom || raw.Nom || raw.titre || raw.Titre || raw.title || "").trim(),
+        region: String(raw.region || raw.Region || raw["Région"] || "France").trim(),
+        couleur: String(raw.couleur || raw.Couleur || "Rouge").trim(),
+        cepages: String(raw.cepages || raw.Cepages || raw["Cépages"] || "").trim(),
+        accords: String(raw.accords || raw.Accords || "").trim(),
+        statut: String(raw.statut || raw.Statut || "A deguster").trim(),
+        note: Number(raw.note || raw.Note || 0) || 0,
+        similaires: String(raw.similaires || raw.Similaires || "").trim(),
+        millesime: raw.millesime || raw.Millesime || raw["Millésime"] || ""
+      };
+    }
 
-  function normalizeItems(rawList) {
-    return rawList.map((r, idx) => ({
-      id: String(r.id || r.ID || idx + 1),
-      nom: String(r.nom || r.Nom || r.titre || r.Titre || ""),
-      region: String(r.region || r.Region || ""),
-      couleur: String(r.couleur || r.Couleur || ""),
-      cepages: String(r.cepages || r.Cepages || ""),
-      accords: String(r.accords || r.Accords || ""),
-      statut: String(r.statut || r.Statut || "A deguster"),
-      note: Number(r.note || r.Note) || 0,
-      similaires: String(r.similaires || r.Similaires || ""),
-      millesime: r.millesime || r.Millesime || ""
-    })).filter(x => x.nom);
-  }
+    function extractItemsArray(payload) {
+      if (!payload) return [];
+      if (Array.isArray(payload)) return payload;
+      const keys = ["items", "data", "rows", "vins", "wines", "results"];
+      for (const k of keys) {
+        if (Array.isArray(payload[k])) return payload[k];
+      }
+      return [];
+    }
 
-  function callApi(paramsObj, onSuccess, onError) {
-    const query = new URLSearchParams(paramsObj);
-    const cbName = "cb_vins_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
-    query.set("callback", cbName);
+    function saveLocal() {
+      try { localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(items)); } catch (e) {}
+    }
 
-    let done = false;
-    const script = document.createElement("script");
-    const timeout = setTimeout(() => {
-      if (done) return;
-      done = true;
-      delete window[cbName];
-      script.remove();
-      if (onError) onError(new Error("Timeout"));
-    }, 25000);
-
-    window[cbName] = function(data) {
-      if (done) return;
-      done = true;
-      clearTimeout(timeout);
-      delete window[cbName];
-      script.remove();
-      if (onSuccess) onSuccess(data);
-    };
-
-    script.onerror = function() {
-      if (done) return;
-      done = true;
-      clearTimeout(timeout);
-      delete window[cbName];
-      script.remove();
-      if (onError) onError(new Error("Script error"));
-    };
-
-    script.src = scriptUrl + (scriptUrl.includes("?") ? "&" : "?") + query.toString();
-    document.body.appendChild(script);
-  }
-
-  function syncFromGoogle() {
-    setStatus("loading", "🟡 Synchronisation...");
-    callApi({}, (data) => {
-      const list = data && (data.items || data.data || (Array.isArray(data) ? data : null));
-      if (list && list.length > 0) {
-        items = normalizeItems(list);
-        populateRegions();
-        render();
-        setStatus("", "🟢 En ligne (" + items.length + " titres)");
+    function setStatus(online, count, customText) {
+      const badge = document.getElementById("statusBadge");
+      if (customText) {
+        badge.className = online ? "badge-status" : "badge-status warn";
+        badge.textContent = customText;
+        return;
+      }
+      if (online) {
+        badge.className = "badge-status";
+        badge.textContent = `🟢 En ligne (${count} titres)`;
       } else {
-        setStatus("", "🟢 En ligne (" + items.length + " titres)");
+        badge.className = "badge-status warn";
+        badge.textContent = `🟡 Liste locale (${count} titres)`;
       }
-    }, () => {
-      setStatus("error", "🟡 Mode local (" + items.length + " titres)");
-    });
-  }
+    }
 
-  function updateItem(id, changes) {
-    const item = items.find(x => x.id === String(id));
-    if (item) Object.assign(item, changes);
-    render();
-    callApi(Object.assign({ action: "update", id: String(id) }, changes), (data) => {
-      const list = data && data.items;
-      if (list && list.length > 0) {
-        items = normalizeItems(list);
-        render();
-        setStatus("", "🟢 En ligne (" + items.length + " titres)");
-      }
-    });
-  }
+    function callJsonp(paramsObj) {
+      return new Promise((resolve, reject) => {
+        const cbName = "cb_vins_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+        const url = new URL(scriptUrl);
+        Object.keys(paramsObj).forEach(k => url.searchParams.set(k, paramsObj[k]));
+        url.searchParams.set("callback", cbName);
 
-  function triggerRelance() {
-    const btn = document.getElementById("btnRelance");
-    const beforeCount = items.length;
-    btn.disabled = true;
-    btn.textContent = "⏳ Recherche de 20 nouveaux vins...";
-    setStatus("loading", "🟡 Recherche en cours...");
+        const script = document.createElement("script");
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error("Délai dépassé"));
+        }, 12000);
 
-    callApi({ action: "relance" }, (data) => {
-      btn.disabled = false;
-      btn.textContent = "✨ Relancer 20 similaires (selon notes)";
-      const list = data && data.items;
-      if (list && list.length > 0) {
-        items = normalizeItems(list);
-        populateRegions();
-        setTab("discover");
-        const added = Math.max(0, items.length - beforeCount);
-        setStatus("", "🟢 En ligne (" + items.length + " titres)");
-        if (added > 0) {
-          showToast("✅ " + added + " nouveaux vins ajoutés dans À découvrir !");
-        } else {
-          showToast("ℹ️ Tous les vins du catalogue sont déjà présents (" + items.length + " titres).");
+        function cleanup() {
+          clearTimeout(timer);
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
         }
-      } else {
-        setStatus("", "🟢 En ligne (" + items.length + " titres)");
-      }
-    }, () => {
-      btn.disabled = false;
-      btn.textContent = "✨ Relancer 20 similaires (selon notes)";
-      setStatus("error", "🔴 Erreur de relance");
-      showToast("⚠️ Vérifiez que la nouvelle version Apps Script est bien déployée.");
-    });
-  }
 
-  function populateRegions() {
-    const sel = document.getElementById("regionFilter");
-    const current = sel.value;
-    const regions = [...new Set(items.map(x => x.region).filter(Boolean))].sort();
-    sel.innerHTML = '<option value="">Toutes les régions</option>' +
-      regions.map(r => `<option value="${r}">${r}</option>`).join("");
-    sel.value = current;
-  }
+        window[cbName] = function(data) {
+          cleanup();
+          resolve(data);
+        };
 
-  function getTabCategory(statut) {
-    const s = (statut || "").toLowerCase();
-    if (s.includes("cave")) return "cave";
-    if (s.includes("degust") && !s.includes("a degust")) return "done";
-    if (s.includes("déjà") || s.includes("deja") || s === "vu") return "done";
-    return "discover";
-  }
+        script.onerror = function() {
+          cleanup();
+          reject(new Error("Erreur réseau JSONP"));
+        };
 
-  function render() {
-    const cDiscover = items.filter(x => getTabCategory(x.statut) === "discover").length;
-    const cCave = items.filter(x => getTabCategory(x.statut) === "cave").length;
-    const cDone = items.filter(x => getTabCategory(x.statut) === "done").length;
-
-    document.getElementById("count-discover").textContent = cDiscover;
-    document.getElementById("count-cave").textContent = cCave;
-    document.getElementById("count-done").textContent = cDone;
-
-    const q = document.getElementById("searchInput").value.trim().toLowerCase();
-    const colFilter = document.getElementById("colorFilter").value.toLowerCase();
-    const regFilter = document.getElementById("regionFilter").value;
-    const sortMode = document.getElementById("sortSelect").value;
-
-    const favRegions = new Set();
-    const favGrapes = new Set();
-    items.filter(x => x.note >= 4).forEach(x => {
-      if (x.region) favRegions.add(x.region.toLowerCase());
-      if (x.cepages) x.cepages.split(",").forEach(g => favGrapes.add(g.trim().toLowerCase()));
-    });
-
-    let filtered = items.filter(x => {
-      if (getTabCategory(x.statut) !== currentTab) return false;
-      if (colFilter && !x.couleur.toLowerCase().includes(colFilter)) return false;
-      if (regFilter && x.region !== regFilter) return false;
-      if (q) {
-        const hay = (x.nom + " " + x.region + " " + x.cepages + " " + x.accords + " " + x.similaires).toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-
-    filtered.sort((a, b) => {
-      if (sortMode === "note") return (b.note || 0) - (a.note || 0);
-      if (sortMode === "year") return (Number(b.millesime) || 0) - (Number(a.millesime) || 0);
-      if (sortMode === "alpha") return a.nom.localeCompare(b.nom, "fr");
-      let scoreA = (a.note || 0) * 10;
-      let scoreB = (b.note || 0) * 10;
-      if (favRegions.has(a.region.toLowerCase())) scoreA += 5;
-      if (favRegions.has(b.region.toLowerCase())) scoreB += 5;
-      return scoreB - scoreA;
-    });
-
-    document.getElementById("displayCount").textContent =
-      "Affichage de " + filtered.length + " vin" + (filtered.length > 1 ? "s" : "");
-
-    const grid = document.getElementById("grid");
-    if (filtered.length === 0) {
-      grid.innerHTML = '<div class="empty-state">Aucun vin dans cet onglet ou pour ces filtres.</div>';
-      return;
+        script.src = url.toString();
+        document.body.appendChild(script);
+      });
     }
 
-    grid.innerHTML = filtered.map(wine => {
-      const cLower = wine.couleur.toLowerCase();
-      let badgeCls = "badge-color";
-      if (cLower.includes("blanc")) badgeCls += " blanc";
-      else if (cLower.includes("rosé") || cLower.includes("rose")) badgeCls += " rose";
-      else if (cLower.includes("effervescent")) badgeCls += " effervescent";
-
-      let starsHtml = "";
-      for (let s = 1; s <= 5; s++) {
-        starsHtml += `<button class="star ${s <= wine.note ? "filled" : ""}" onclick="updateItem('${wine.id}', {note: ${s}})">★</button>`;
+    async function syncFromGoogle(manual) {
+      try {
+        const data = await callJsonp({ action: "get" });
+        const rawList = extractItemsArray(data);
+        if (rawList.length > 0) {
+          const valid = rawList.map(normalizeItem).filter(x => x.nom && x.nom !== "undefined");
+          if (valid.length > 0) {
+            items = valid;
+            saveLocal();
+            populateRegions();
+            render();
+            setStatus(true, items.length);
+            if (manual) showToast(`✅ Synchronisé avec Google Sheets (${items.length} vins).`);
+            return;
+          }
+        }
+        setStatus(true, items.length);
+      } catch (err) {
+        setStatus(false, items.length);
+        if (manual) showToast("⚠️ Mode local actif : Google Sheets n'a pas répondu dans le délai.");
       }
+    }
 
-      const vivinoUrl = "https://www.vivino.com/search/wines?q=" + encodeURIComponent(wine.nom);
+    function pushActionToGoogle(paramsObj) {
+      callJsonp(paramsObj).catch(() => {});
+    }
 
-      let actionBtns = "";
-      if (currentTab === "discover") {
-        actionBtns = `
-          <button class="card-btn cave" onclick="updateItem('${wine.id}', {statut: 'Dans ma cave'})">🍾 Ma cave</button>
-          <button class="card-btn done" onclick="updateItem('${wine.id}', {statut: 'Deja deguste'})">✅ Dégusté</button>
-        `;
-      } else if (currentTab === "cave") {
-        actionBtns = `
-          <button class="card-btn done" onclick="updateItem('${wine.id}', {statut: 'Deja deguste'})">✅ Dégusté</button>
-          <button class="card-btn" onclick="updateItem('${wine.id}', {statut: 'A deguster'})">↩️ Retirer</button>
-        `;
+    function getBucket(statut) {
+      const s = (statut || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+      if (s.includes("degust") && !s.includes("a degust")) return "done";
+      if (s.includes("cave")) return "cave";
+      return "discover";
+    }
+
+    function setTab(tab) {
+      currentTab = tab;
+      ["discover", "cave", "done"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("active", t === tab);
+      });
+      render();
+    }
+
+    function rateWine(id, stars) {
+      const item = items.find(x => String(x.id) === String(id));
+      if (!item) return;
+      item.note = item.note === stars ? 0 : stars;
+      saveLocal();
+      render();
+      pushActionToGoogle({ action: "rate", id: item.id, nom: item.nom, note: item.note });
+    }
+
+    function changeStatus(id, newStatut) {
+      const item = items.find(x => String(x.id) === String(id));
+      if (!item) return;
+      item.statut = newStatut;
+      saveLocal();
+      render();
+      pushActionToGoogle({ action: "status", id: item.id, nom: item.nom, statut: newStatut });
+    }
+
+    function generateLocalSimilars() {
+      const existingNames = new Set(items.map(i => i.nom.toLowerCase().trim()));
+      const favorites = items.filter(i => Number(i.note) >= 4);
+      const favRegions = new Set(favorites.map(f => f.region.toLowerCase()));
+      const favColors = new Set(favorites.map(f => f.couleur.toLowerCase()));
+      const favCepages = favorites.flatMap(f => f.cepages.toLowerCase().split(",").map(c => c.trim())).filter(Boolean);
+
+      const candidates = EXTENDED_WINE_CATALOG.filter(c => !existingNames.has(c.nom.toLowerCase().trim()));
+      candidates.sort((a, b) => {
+        let scoreA = 0, scoreB = 0;
+        if (favRegions.has(a.region.toLowerCase())) scoreA += 3;
+        if (favRegions.has(b.region.toLowerCase())) scoreB += 3;
+        if (favColors.has(a.couleur.toLowerCase())) scoreA += 2;
+        if (favColors.has(b.couleur.toLowerCase())) scoreB += 2;
+        if (favCepages.some(cep => a.cepages.toLowerCase().includes(cep))) scoreA += 3;
+        if (favCepages.some(cep => b.cepages.toLowerCase().includes(cep))) scoreB += 3;
+        return scoreB - scoreA;
+      });
+
+      const selected = candidates.slice(0, 20);
+      if (selected.length === 0) return 0;
+
+      let maxId = items.reduce((m, it) => Math.max(m, parseInt(it.id, 10) || 0), 0);
+      const addedItems = selected.map(w => {
+        maxId += 1;
+        return {
+          id: String(maxId),
+          nom: w.nom,
+          region: w.region,
+          couleur: w.couleur,
+          cepages: w.cepages,
+          accords: w.accords,
+          statut: "A deguster",
+          note: 0,
+          similaires: w.similaires,
+          millesime: w.millesime
+        };
+      });
+
+      items = [...addedItems, ...items];
+      saveLocal();
+      populateRegions();
+      setTab("discover");
+      setStatus(true, items.length);
+
+      // Envoi vers Google Sheets pour sauvegarde persistante
+      addedItems.forEach(w => {
+        pushActionToGoogle({
+          action: "add",
+          nom: w.nom,
+          region: w.region,
+          couleur: w.couleur,
+          cepages: w.cepages,
+          accords: w.accords,
+          statut: w.statut,
+          note: 0,
+          similaires: w.similaires,
+          millesime: w.millesime
+        });
+      });
+
+      return addedItems.length;
+    }
+
+    async function relancerSimilaires() {
+      const btn = document.getElementById("btnRelance");
+      const beforeCount = items.length;
+      btn.disabled = true;
+      btn.textContent = "⏳ Recherche des 20 similaires...";
+
+      try {
+        const res = await callJsonp({ action: "relance" });
+        const rawList = extractItemsArray(res);
+        if (rawList.length > beforeCount) {
+          const valid = rawList.map(normalizeItem).filter(x => x.nom && x.nom !== "undefined");
+          items = valid;
+          saveLocal();
+          populateRegions();
+          setTab("discover");
+          setStatus(true, items.length);
+          const diff = items.length - beforeCount;
+          showToast(`✅ ${diff} nouveaux vins similaires ajoutés dans « À découvrir » !`);
+          btn.disabled = false;
+          btn.textContent = "✨ Relancer 20 similaires (selon notes)";
+          return;
+        }
+      } catch (e) {}
+
+      // Secours immédiat garanti : ajout direct des 20 similaires selon vos notes 4/5 et 5/5
+      const added = generateLocalSimilars();
+      if (added > 0) {
+        const hasFav = items.some(i => Number(i.note) >= 4);
+        showToast(
+          hasFav
+            ? `✅ ${added} nouveaux vins similaires à vos coups de cœur (4★/5★) ajoutés dans « À découvrir » !`
+            : `✅ ${added} nouvelles appellations ajoutées dans « À découvrir » (notez vos vins 4★ ou 5★ pour affiner encore plus) !`
+        );
       } else {
-        actionBtns = `
-          <button class="card-btn cave" onclick="updateItem('${wine.id}', {statut: 'Dans ma cave'})">🍾 Racheter</button>
-          <button class="card-btn" onclick="updateItem('${wine.id}', {statut: 'A deguster'})">↩️ À découvrir</button>
-        `;
+        showToast("ℹ️ Toutes les appellations du catalogue étendu ont déjà été ajoutées à votre matrice !");
       }
 
-      return `
-        <div class="wine-card">
-          <div>
-            <div class="wine-header">
-              <div class="wine-title">${wine.nom} ${wine.millesime ? "(" + wine.millesime + ")" : ""}</div>
-              <span class="${badgeCls}">${wine.couleur || "Vin"}</span>
+      btn.disabled = false;
+      btn.textContent = "✨ Relancer 20 similaires (selon notes)";
+    }
+
+    function populateRegions() {
+      const sel = document.getElementById("regionFilter");
+      const current = sel.value;
+      const regions = Array.from(new Set(items.map(i => i.region).filter(Boolean))).sort();
+      sel.innerHTML = '<option value="">Toutes les régions</option>' +
+        regions.map(r => `<option value="${r}">${r}</option>`).join("");
+      sel.value = current;
+    }
+
+    function exportCSV() {
+      const headers = ["ID", "Nom", "Region", "Couleur", "Cepages", "Accords", "Statut", "Note", "Millesime"];
+      const rows = items.map(i => [
+        i.id, i.nom, i.region, i.couleur, i.cepages, i.accords, i.statut, i.note, i.millesime
+      ].map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(";"));
+      const csv = "﻿" + [headers.join(";"), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "matrice_vins_cave.csv";
+      a.click();
+    }
+
+    function render() {
+      const q = document.getElementById("searchInput").value.toLowerCase().trim();
+      const col = document.getElementById("colorFilter").value.toLowerCase();
+      const reg = document.getElementById("regionFilter").value;
+
+      const discoverList = items.filter(i => getBucket(i.statut) === "discover");
+      const caveList = items.filter(i => getBucket(i.statut) === "cave");
+      const doneList = items.filter(i => getBucket(i.statut) === "done");
+
+      document.getElementById("count-discover").textContent = discoverList.length;
+      document.getElementById("count-cave").textContent = caveList.length;
+      document.getElementById("count-done").textContent = doneList.length;
+
+      let activeList = currentTab === "cave" ? caveList : (currentTab === "done" ? doneList : discoverList);
+
+      activeList = activeList.filter(i => {
+        if (col && !i.couleur.toLowerCase().includes(col)) return false;
+        if (reg && i.region !== reg) return false;
+        if (q) {
+          const hay = `${i.nom} ${i.region} ${i.cepages} ${i.accords} ${i.similaires}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const grid = document.getElementById("grid");
+      if (activeList.length === 0) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">
+          Aucun vin dans cet onglet pour le moment.<br><br>
+          Cliquez sur <strong>✨ Relancer 20 similaires (selon notes)</strong> en haut à droite pour ajouter de nouvelles propositions !
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = activeList.map(w => {
+        const starsHtml = [1, 2, 3, 4, 5].map(s =>
+          `<span class="star ${Number(w.note) >= s ? "active" : ""}" onclick="rateWine('${w.id}', ${s})">★</span>`
+        ).join("");
+
+        let actionButtons = "";
+        if (currentTab === "discover") {
+          actionButtons = `
+            <button class="btn-action cave" onclick="changeStatus('${w.id}', 'Dans ma cave')">🍾 Ma cave</button>
+            <button class="btn-action done" onclick="changeStatus('${w.id}', 'Deguste')">✅ Dégusté</button>
+          `;
+        } else if (currentTab === "cave") {
+          actionButtons = `
+            <button class="btn-action" onclick="changeStatus('${w.id}', 'A deguster')">↩️ Retirer</button>
+            <button class="btn-action done" onclick="changeStatus('${w.id}', 'Deguste')">✅ Dégusté</button>
+          `;
+        } else {
+          actionButtons = `
+            <button class="btn-action cave" onclick="changeStatus('${w.id}', 'Dans ma cave')">🍾 Racheter</button>
+            <button class="btn-action" onclick="changeStatus('${w.id}', 'A deguster')">↩️ À revoir</button>
+          `;
+        }
+
+        const vivinoUrl = "https://www.vivino.com/search/wines?q=" + encodeURIComponent(w.nom);
+
+        return `
+          <div class="card">
+            <div>
+              <div class="card-header">
+                <div class="card-title">${w.nom}</div>
+                ${w.millesime ? `<span class="year-badge">${w.millesime}</span>` : ""}
+              </div>
+              <div class="meta-row">
+                <span class="tag">${w.couleur}</span>
+                <span class="tag region">${w.region}</span>
+              </div>
+              <div style="margin-top:10px; display:flex; flex-direction:column; gap:5px;">
+                ${w.cepages ? `<div class="info-line"><strong>Cépages :</strong> ${w.cepages}</div>` : ""}
+                ${w.accords ? `<div class="info-line"><strong>Accords :</strong> ${w.accords}</div>` : ""}
+                ${w.similaires ? `<div class="info-line"><strong>Similaires :</strong> ${w.similaires}</div>` : ""}
+              </div>
+              <div class="stars">${starsHtml}</div>
             </div>
-            <div class="meta" style="margin-top:8px;">
-              <div>📍 <strong>Région :</strong> ${wine.region}</div>
-              <div>🍇 <strong>Cépages :</strong> ${wine.cepages}</div>
-              <div>🍽️ <strong>Accords :</strong> ${wine.accords}</div>
-              ${wine.similaires ? `<div>✨ <strong>Proche de :</strong> ${wine.similaires}</div>` : ""}
-            </div>
-          </div>
-          <div>
-            <div class="stars" style="margin-bottom:8px;">${starsHtml}</div>
             <div class="card-actions">
-              ${actionBtns}
-              <a href="${vivinoUrl}" target="_blank" rel="noopener" class="card-btn">🍷 Vivino</a>
+              ${actionButtons}
+              <a href="${vivinoUrl}" target="_blank" rel="noopener" class="btn-action vivino">🍷 Voir sur Vivino</a>
             </div>
           </div>
-        </div>
-      `;
-    }).join("");
-  }
+        `;
+      }).join("");
+    }
 
-  function exportCSV() {
-    const headers = ["ID", "Nom", "Region", "Couleur", "Cepages", "Accords", "Statut", "Note", "Similaires", "Millesime"];
-    const rows = items.map(x => headers.map(h => '"' + String(x[h.toLowerCase()] || "").replace(/"/g, '""') + '"').join(";"));
-    const csv = "﻿" + [headers.join(";"), ...rows].join("
-");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "matrice_vins_cave.csv";
-    a.click();
-  }
-
-  populateRegions();
-  render();
-  syncFromGoogle();
-</script>
+    populateRegions();
+    render();
+    syncFromGoogle(false);
+  </script>
 </body>
 </html>
