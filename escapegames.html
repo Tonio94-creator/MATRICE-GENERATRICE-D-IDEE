@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Matrice Escape Games IDF & Paris</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #263349;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.15);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --success: #10b981;
+      --heart: #f43f5e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 1100px; margin: 0 auto; }
+
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .btn-home { background: var(--card); color: var(--text); text-decoration: none; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s; }
+    .btn-home:hover { border-color: var(--accent); color: var(--accent); }
+    h1 { font-size: 1.4rem; display: flex; align-items: center; gap: 8px; }
+    .sync-badge { font-size: 0.75rem; padding: 4px 10px; border-radius: 20px; background: var(--card); color: var(--muted); border: 1px solid var(--border); }
+
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    .tab-btn { background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 12px 8px; border-radius: 10px; font-weight: 600; cursor: pointer; transition: 0.2s; font-size: 0.9rem; }
+    .tab-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    select, input { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 8px; font-size: 0.9rem; outline: none; }
+    select:focus, input:focus { border-color: var(--accent); }
+
+    .action-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    .btn-relaunch { flex: 1; min-width: 240px; background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; border: none; padding: 12px 18px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.95rem; transition: transform 0.15s; }
+    .btn-relaunch:hover { transform: translateY(-1px); }
+    .btn-reset { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 12px 16px; border-radius: 10px; cursor: pointer; font-weight: 600; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; transition: 0.2s; }
+    .card:hover { background: var(--card-hover); border-color: #475569; }
+    
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .enseigne { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--accent); font-weight: 700; }
+    .lieu-badge { font-size: 0.75rem; background: #0f172a; padding: 4px 8px; border-radius: 6px; color: #cbd5e1; border: 1px solid var(--border); white-space: nowrap; }
+    
+    .titre { font-size: 1.12rem; font-weight: 700; margin-top: 4px; line-height: 1.3; }
+    .synopsys { font-size: 0.86rem; color: var(--muted); line-height: 1.45; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag { font-size: 0.75rem; padding: 3px 8px; border-radius: 6px; background: rgba(255,255,255,0.05); color: #e2e8f0; }
+    .tag.diff { border-left: 3px solid var(--accent); }
+
+    .stars { display: flex; gap: 4px; align-items: center; }
+    .star { font-size: 1.3rem; cursor: pointer; color: #475569; transition: 0.15s; user-select: none; }
+    .star.filled { color: #fbbf24; }
+
+    .card-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .status-btn { background: #0f172a; border: 1px solid var(--border); color: var(--muted); padding: 7px 4px; border-radius: 7px; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: 0.15s; }
+    .status-btn.active-todo { border-color: #38bdf8; color: #38bdf8; background: rgba(56, 189, 248, 0.1); }
+    .status-btn.active-fav { border-color: var(--heart); color: var(--heart); background: rgba(244, 63, 94, 0.1); }
+    .status-btn.active-done { border-color: var(--success); color: var(--success); background: rgba(16, 185, 129, 0.1); }
+
+    .empty-state { grid-column: 1 / -1; text-align: center; padding: 40px 20px; color: var(--muted); background: var(--card); border-radius: 14px; border: 1px dashed var(--border); }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="btn-home">🏠 Accueil</a>
+  <h1>🔐 Escape Games IDF</h1>
+  <span id="syncStatus" class="sync-badge">⚡ Mode local prêt</span>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="todo">📋 À faire (<span id="count-todo">0</span>)</button>
+  <button class="tab-btn" data-tab="fav">❤️ Coups de cœur (<span id="count-fav">0</span>)</button>
+  <button class="tab-btn" data-tab="done">✅ Déjà fait (<span id="count-done">0</span>)</button>
+</div>
+
+<div class="controls">
+  <input type="text" id="searchInput" placeholder="Rechercher salle, enseigne...">
+  <select id="filterZone">
+    <option value="">📍 Tous lieux (Paris & IDF)</option>
+    <option value="Paris Centre">Paris Centre (1er - 4e)</option>
+    <option value="Paris Rive Gauche">Paris Rive Gauche (5e - 7e, 13e - 15e)</option>
+    <option value="Paris Nord/Est">Paris Nord & Est (9e - 12e, 18e - 20e)</option>
+    <option value="Paris Ouest">Paris Ouest (8e, 16e, 17e)</option>
+    <option value="Petite Couronne">Petite Couronne (92, 93, 94)</option>
+    <option value="Grande Couronne">Grande Couronne (77, 78, 91, 95)</option>
+  </select>
+  <select id="filterTheme">
+    <option value="">🎭 Tous les thèmes</option>
+    <option value="Aventure & Exploration">Aventure & Exploration</option>
+    <option value="Braquage & Cambriolage">Braquage & Cambriolage</option>
+    <option value="Enquête & Policier">Enquête & Policier</option>
+    <option value="Horreur & Frisson">Horreur & Frisson</option>
+    <option value="Fantastique & Magie">Fantastique & Magie</option>
+    <option value="Sci-Fi & Futur">Sci-Fi & Futur</option>
+    <option value="Historique">Historique</option>
+  </select>
+  <select id="filterDiff">
+    <option value="">⚙️ Toutes difficultés</option>
+    <option value="Accessible">Accessible (60%+)</option>
+    <option value="Intermédiaire">Intermédiaire (40-60%)</option>
+    <option value="Expert">Expert (&lt; 40%)</option>
+  </select>
+</div>
+
+<div class="action-bar">
+  <button class="btn-relaunch" id="btnRelaunch">✨ Relancer 20 salles similaires (selon mes 4★/5★)</button>
+  <button class="btn-reset" id="btnShowAll">Tout afficher</button>
+</div>
+
+<div class="grid" id="cardsGrid"></div>
+
+<script>
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbz0aW0D_xhKHRK_01svAmrBpNojxQz60T2xNEgsaTo83VDAhCa2HaJ3S885ETn1Slji/exec";
+  const STORAGE_KEY = "matrice_escapegames_idf_v1";
+
+  const INITIAL_DATABASE = [
+    { id: "eg1", titre: "Le Braquage du Siècle", enseigne: "The Game", lieu: "Paris 5e (Cardinal Lemoine)", zone: "Paris Rive Gauche", theme: "Braquage & Cambriolage", difficulte: "Intermédiaire", tauxReussite: "48%", joueurs: "3-5 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "Infiltrez la salle des coffres d'une banque parisienne ultra-sécurisée et repartez avec un maximum de lingots avant l'arrivée de la police." },
+    { id: "eg2", titre: "Le Métro", enseigne: "The Game", lieu: "Paris 5e (Cardinal Lemoine)", zone: "Paris Rive Gauche", theme: "Aventure & Exploration", difficulte: "Intermédiaire", tauxReussite: "52%", joueurs: "3-5 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "Une rame de métro parisienne authentique est à l'arrêt en plein tunnel. Vous avez une heure pour éviter la collision." },
+    { id: "eg3", titre: "L'Avion", enseigne: "The Game", lieu: "Paris 5e (Jussieu)", zone: "Paris Rive Gauche", theme: "Aventure & Exploration", difficulte: "Accessible", tauxReussite: "62%", joueurs: "3-5 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "Embarquez à bord d'un véritable fuselage d'avion de ligne où des turbulences inquiétantes viennent de se déclencher." },
+    { id: "eg4", titre: "Le Trésor des Templiers", enseigne: "The Game", lieu: "Paris 5e (Jussieu)", zone: "Paris Rive Gauche", theme: "Historique", difficulte: "Intermédiaire", tauxReussite: "45%", joueurs: "3-5 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "Explorez les souterrains secrets de l'Ordre du Temple au cœur de Paris pour mettre la main sur une relique légendaire." },
+    { id: "eg5", titre: "Le Cinéma Hanté", enseigne: "The Game", lieu: "Paris 5e (Jussieu)", zone: "Paris Rive Gauche", theme: "Horreur & Frisson", difficulte: "Expert", tauxReussite: "35%", joueurs: "3-5 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "Une projection privée dans une salle obscure des années 1930 tourne au cauchemar paranormal." },
+    { id: "eg6", titre: "Very Bad Night", enseigne: "One Hour", lieu: "Paris 11e (Voltaire)", zone: "Paris Nord/Est", theme: "Enquête & Policier", difficulte: "Accessible", tauxReussite: "65%", joueurs: "3-5 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "Réveil difficile après une soirée mémorable dans un appartement parisien sens dessus dessous : reconstituez votre nuit." },
+    { id: "eg7", titre: "Lost Asylum", enseigne: "One Hour", lieu: "Paris 11e (Voltaire)", zone: "Paris Nord/Est", theme: "Horreur & Frisson", difficulte: "Expert", tauxReussite: "34%", joueurs: "3-5 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "Pénétrez dans un hôpital psychiatrique abandonné en 1952 où d'étranges expériences étaient menées sur les patients." },
+    { id: "eg8", titre: "L'Abattoir", enseigne: "One Hour", lieu: "Paris 11e (Voltaire)", zone: "Paris Nord/Est", theme: "Horreur & Frisson", difficulte: "Expert", tauxReussite: "30%", joueurs: "3-5 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "Un tueur en série sévit dans un ancien abattoir. Trouvez la sortie avant qu'il ne revienne terminer son ouvrage." },
+    { id: "eg9", titre: "Mission Yakuza", enseigne: "One Hour", lieu: "Paris 11e (Voltaire)", zone: "Paris Nord/Est", theme: "Braquage & Cambriolage", difficulte: "Intermédiaire", tauxReussite: "47%", joueurs: "3-5 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "Infiltrez le repaire d'un clan Yakuza à Tokyo pour récupérer un dossier compromettant." },
+    { id: "eg10", titre: "Le Magicien de Paris", enseigne: "Deep Inside", lieu: "Paris 19e (Corentin Cariou)", zone: "Paris Nord/Est", theme: "Fantastique & Magie", difficulte: "Intermédiaire", tauxReussite: "45%", joueurs: "2-6 joueurs", duree: "70 min", statut: "todo", note: 0, synopsys: "Descendez à 30 mètres sous terre dans la Cité des Martyrs pour percer le secret d'un illusionniste." },
+    { id: "eg11", titre: "Le Palais de l'Horreur", enseigne: "Deep Inside", lieu: "Paris 19e (Corentin Cariou)", zone: "Paris Nord/Est", theme: "Horreur & Frisson", difficulte: "Expert", tauxReussite: "36%", joueurs: "2-6 joueurs", duree: "70 min", statut: "todo", note: 0, synopsys: "Un parc d'attractions souterrain désaffecté où un clown terrifiant vous observe à chaque recoin." },
+    { id: "eg12", titre: "L'Immortel", enseigne: "Le Donjon de Paris", lieu: "Paris 11e (République)", zone: "Paris Nord/Est", theme: "Historique", difficulte: "Intermédiaire", tauxReussite: "46%", joueurs: "2-6 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "Dans un manoir gothique au cœur de Paris, rencontrez le Comte de Saint-Germain et le secret de la vie éternelle." },
+    { id: "eg13", titre: "Les Amants Maudits", enseigne: "Le Donjon de Paris", lieu: "Paris 11e (République)", zone: "Paris Nord/Est", theme: "Fantastique & Magie", difficulte: "Intermédiaire", tauxReussite: "44%", joueurs: "2-6 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "Une romance tragique dans un décor médiéval somptueux avec acteurs et effets spéciaux." },
+    { id: "eg14", titre: "Très Cher Lock", enseigne: "Lock Academy", lieu: "Paris 1er (Châtelet)", zone: "Paris Centre", theme: "Enquête & Policier", difficulte: "Accessible", tauxReussite: "60%", joueurs: "2-5 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "La fille du célèbre Professeur Lock a disparu. Inspectez son bureau personnel pour retrouver sa trace." },
+    { id: "eg15", titre: "Le Casse du Siècle", enseigne: "Lock Academy", lieu: "Paris 2e (Sébastopol)", zone: "Paris Centre", theme: "Braquage & Cambriolage", difficulte: "Intermédiaire", tauxReussite: "48%", joueurs: "2-5 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "Déjouez le système de sécurité du musée de la Lock Academy pour dérober le manuel du parfait détective." },
+    { id: "eg16", titre: "L'Examen", enseigne: "Lock Academy", lieu: "Paris 2e (Sébastopol)", zone: "Paris Centre", theme: "Enquête & Policier", difficulte: "Expert", tauxReussite: "38%", joueurs: "2-5 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "Passez l'épreuve finale d'admission de la célèbre école de détectives sous haute tension." },
+    { id: "eg17", titre: "Le Sous-Marin", enseigne: "HintHunt", lieu: "Paris 3e (Beaubourg)", zone: "Paris Centre", theme: "Aventure & Exploration", difficulte: "Intermédiaire", tauxReussite: "50%", joueurs: "3-6 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "À bord d'un authentique submersible en plongée profonde, gérez une avarie critique avant le manque d'oxygène." },
+    { id: "eg18", titre: "Le Secret du Pirate", enseigne: "HintHunt", lieu: "Paris 3e (Beaubourg)", zone: "Paris Centre", theme: "Aventure & Exploration", difficulte: "Accessible", tauxReussite: "63%", joueurs: "3-6 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "Explorez un galion échoué et déjouez les pièges du capitaine Henry Every." },
+    { id: "eg19", titre: "Dracula", enseigne: "HintHunt", lieu: "Paris 3e (Beaubourg)", zone: "Paris Centre", theme: "Horreur & Frisson", difficulte: "Intermédiaire", tauxReussite: "45%", joueurs: "3-6 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "Entrez dans le château du célèbre comte avant le coucher du soleil pour le neutraliser." },
+    { id: "eg20", titre: "La Crypte", enseigne: "Majestic Escape Game", lieu: "Paris 1er (Louvre)", zone: "Paris Centre", theme: "Historique", difficulte: "Intermédiaire", tauxReussite: "46%", joueurs: "2-5 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "Plongez dans les catacombes parisiennes à la recherche d'un passage secret oublié." },
+    { id: "eg21", titre: "Titanic", enseigne: "Majestic Escape Game", lieu: "Paris 1er (Louvre)", zone: "Paris Centre", theme: "Historique", difficulte: "Intermédiaire", tauxReussite: "49%", joueurs: "2-6 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "Vous êtes mécaniciens dans la salle des machines du paquebot au moment où l'iceberg frappe la coque." },
+    { id: "eg22", titre: "Atlantide", enseigne: "Majestic Escape Game", lieu: "Paris 1er (Louvre)", zone: "Paris Centre", theme: "Fantastique & Magie", difficulte: "Expert", tauxReussite: "39%", joueurs: "2-5 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "Activez les cristaux anciens de la cité engloutie pour empêcher sa destruction définitive." },
+    { id: "eg23", titre: "Le Manoir H.H. Holmes", enseigne: "Crack The Egg", lieu: "Paris 12e (Ledru-Rollin)", zone: "Paris Nord/Est", theme: "Enquête & Policier", difficulte: "Expert", tauxReussite: "37%", joueurs: "2-5 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "Chicago, 1893 : survivez à l'hôtel labyrinthique du premier tueur en série américain." },
+    { id: "eg24", titre: "L'Abri", enseigne: "Crack The Egg", lieu: "Paris 12e (Ledru-Rollin)", zone: "Paris Nord/Est", theme: "Sci-Fi & Futur", difficulte: "Intermédiaire", tauxReussite: "48%", joueurs: "2-5 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "En 2178, un bunker souterrain protège les derniers survivants, mais les réserves d'air s'épuisent." },
+    { id: "eg25", titre: "La Fabrique à Jouets", enseigne: "Gosu / Arkanes", lieu: "Paris 9e (Grands Boulevards)", zone: "Paris Nord/Est", theme: "Fantastique & Magie", difficulte: "Accessible", tauxReussite: "61%", joueurs: "2-5 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "Un atelier féerique où les automates semblent avoir pris vie pendant la nuit." },
+    { id: "eg26", titre: "Le Bureau des Légendes", enseigne: "Sous Contrôle", lieu: "Paris 6e (Odéon)", zone: "Paris Rive Gauche", theme: "Enquête & Policier", difficulte: "Expert", tauxReussite: "35%", joueurs: "3-6 joueurs", duree: "120 min", statut: "todo", note: 0, synopsys: "Immersion totale de 2 heures au sein de la DGSE avec acteurs professionnels et mission d'espionnage." },
+    { id: "eg27", titre: "Batman: The Joker", enseigne: "Batman Escape", lieu: "Paris 19e (La Villette)", zone: "Paris Nord/Est", theme: "Aventure & Exploration", difficulte: "Accessible", tauxReussite: "64%", joueurs: "2-6 joueurs", duree: "70 min", statut: "todo", note: 0, synopsys: "Dans un décor géant de 3000m² à Gotham City, déjouez les plans chaotiques du Joker." },
+    { id: "eg28", titre: "Batman: The Riddler", enseigne: "Batman Escape", lieu: "Paris 19e (La Villette)", zone: "Paris Nord/Est", theme: "Enquête & Policier", difficulte: "Intermédiaire", tauxReussite: "50%", joueurs: "2-6 joueurs", duree: "70 min", statut: "todo", note: 0, synopsys: "Infiltrez le commissariat de Gotham City rempli d'énigmes tordues laissées par l'Homme-Mystère." },
+    { id: "eg29", titre: "La Mission Spatiale", enseigne: "The Game", lieu: "Paris 5e (Jussieu)", zone: "Paris Rive Gauche", theme: "Sci-Fi & Futur", difficulte: "Intermédiaire", tauxReussite: "47%", joueurs: "3-5 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "Décollez vers une station orbitale menacée par une pluie d'astéroïdes." },
+    { id: "eg30", titre: "Far West", enseigne: "The Game", lieu: "Paris 5e (Jussieu)", zone: "Paris Rive Gauche", theme: "Aventure & Exploration", difficulte: "Accessible", tauxReussite: "58%", joueurs: "3-5 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "Dans un saloon poussiéreux de 1880, retrouvez le magot caché avant l'arrivée du shérif." },
+    { id: "eg31", titre: "L'Atelier de Léonard", enseigne: "Phobia Escape Game", lieu: "Paris 13e (Place d'Italie)", zone: "Paris Rive Gauche", theme: "Historique", difficulte: "Intermédiaire", tauxReussite: "51%", joueurs: "2-5 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "Explorez les mécanismes secrets conçus par Léonard de Vinci pour protéger le Saint Graal." },
+    { id: "eg32", titre: "Houdini", enseigne: "Phobia Escape Game", lieu: "Paris 13e (Place d'Italie)", zone: "Paris Rive Gauche", theme: "Fantastique & Magie", difficulte: "Intermédiaire", tauxReussite: "48%", joueurs: "2-5 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "Relevez le défi du plus grand roi de l'évasion de tous les temps." },
+    { id: "eg33", titre: "Les Disparus", enseigne: "Phobia Escape Game", lieu: "Paris 13e (Place d'Italie)", zone: "Paris Rive Gauche", theme: "Horreur & Frisson", difficulte: "Expert", tauxReussite: "33%", joueurs: "2-5 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "Une famille entière s'est volatilisée dans un manoir de 1924. Osez franchir le seuil." },
+    { id: "eg34", titre: "Alice au Pays des Merveilles", enseigne: "Illucity / Virtual Room", lieu: "Paris 11e (Bastille)", zone: "Paris Nord/Est", theme: "Fantastique & Magie", difficulte: "Accessible", tauxReussite: "70%", joueurs: "2-4 joueurs", duree: "45 min", statut: "todo", note: 0, synopsys: "Plongez en réalité virtuelle collaborative dans l'univers déjanté du Chapelier Fou." },
+    { id: "eg35", titre: "Le Sablier Maudit", enseigne: "Time Tripper", lieu: "Arcueil / Montparnasse (94 / 14e)", zone: "Petite Couronne", theme: "Aventure & Exploration", difficulte: "Intermédiaire", tauxReussite: "50%", joueurs: "2-6 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "Voyagez à travers différentes époques dans des salles d'action et de réflexion intenses." },
+    { id: "eg36", titre: "La Maison du Diable", enseigne: "Mystère Escape", lieu: "Saint-Maur-des-Fossés (94)", zone: "Petite Couronne", theme: "Horreur & Frisson", difficulte: "Expert", tauxReussite: "36%", joueurs: "3-6 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "Exorcisez une demeure maudite en Val-de-Marne où les phénomènes paranormaux s'intensifient." },
+    { id: "eg37", titre: "Le Casse de la Casa", enseigne: "Team Break", lieu: "La Défense (92)", zone: "Petite Couronne", theme: "Braquage & Cambriolage", difficulte: "Accessible", tauxReussite: "60%", joueurs: "2-6 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "Rejoignez l'équipe du Professeur pour imprimer des milliards dans la Fabrique de la Monnaie." },
+    { id: "eg38", titre: "Fort Boyard", enseigne: "Team Break", lieu: "La Défense (92)", zone: "Petite Couronne", theme: "Aventure & Exploration", difficulte: "Accessible", tauxReussite: "62%", joueurs: "2-6 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "Affrontez les épreuves mythiques du Père Fouras pour récolter les clés et les boyards." },
+    { id: "eg39", titre: "Le Bunker Zombie", enseigne: "Team Time", lieu: "Paris 9e (Chaussée d'Antin)", zone: "Paris Nord/Est", theme: "Horreur & Frisson", difficulte: "Expert", tauxReussite: "35%", joueurs: "3-6 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "Un virus décime l'humanité et une horde approche de votre abri militaire." },
+    { id: "eg40", titre: "Le Secret de la Joconde", enseigne: "Enigma Quiz / LockedUp", lieu: "Lieusaint - Carré Sénart (77)", zone: "Grande Couronne", theme: "Braquage & Cambriolage", difficulte: "Intermédiaire", tauxReussite: "52%", joueurs: "2-6 joueurs", duree: "60 min", statut: "todo", note: 0, synopsys: "Dérobez le célèbre tableau de Léonard de Vinci en déjouant les lasers de sécurité." }
+  ];
+
+  let items = [];
+  let currentTab = "todo";
+  let recommendedIds = null;
+
+  function init() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try {
+        items = JSON.parse(saved);
+      } catch (e) {
+        items = [...INITIAL_DATABASE];
+      }
+    } else {
+      items = [...INITIAL_DATABASE];
+      saveLocal();
+    }
+    render();
+    fetchFromGoogleSheets();
+  }
+
+  function saveLocal() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  }
+
+  function fetchFromGoogleSheets() {
+    if (!GAS_URL || GAS_URL.includes("VOTRE_URL")) return;
+    const statusEl = document.getElementById("syncStatus");
+    statusEl.textContent = "🔄 Synchro Google Sheets...";
+
+    const callbackName = "jsonp_cb_" + Date.now();
+    window[callbackName] = function(response) {
+      delete window[callbackName];
+      document.body.removeChild(script);
+      if (response && response.status === "success" && Array.isArray(response.items)) {
+        mergeRemoteData(response.items);
+        statusEl.textContent = "✅ Synchronisé (Sheets)";
+      } else {
+        statusEl.textContent = "⚠️ Hors-ligne (Local)";
+      }
+    };
+
+    const script = document.createElement("script");
+    script.src = `${GAS_URL}?action=read&callback=${callbackName}`;
+    script.onerror = () => {
+      statusEl.textContent = "⚠️ Hors-ligne (Local)";
+      delete window[callbackName];
+    };
+    document.body.appendChild(script);
+  }
+
+  function syncItemToSheets(item) {
+    if (!GAS_URL || GAS_URL.includes("VOTRE_URL")) return;
+    const statusEl = document.getElementById("syncStatus");
+    statusEl.textContent = "⏳ Sauvegarde...";
+
+    const callbackName = "jsonp_save_" + Date.now();
+    window[callbackName] = function() {
+      delete window[callbackName];
+      document.body.removeChild(script);
+      statusEl.textContent = "✅ Sauvegardé";
+    };
+
+    const encoded = encodeURIComponent(JSON.stringify(item));
+    const script = document.createElement("script");
+    script.src = `${GAS_URL}?action=save&data=${encoded}&callback=${callbackName}`;
+    document.body.appendChild(script);
+  }
+
+  function mergeRemoteData(remoteItems) {
+    const map = new Map(items.map(i => [String(i.id), i]));
+    remoteItems.forEach(r => {
+      if (map.has(String(r.id))) {
+        const local = map.get(String(r.id));
+        local.statut = r.statut || local.statut;
+        local.note = Number(r.note) || local.note;
+      } else {
+        map.set(String(r.id), r);
+      }
+    });
+    items = Array.from(map.values());
+    saveLocal();
+    render();
+  }
+
+  function relaunchSimilar() {
+    const liked = items.filter(i => Number(i.note) >= 4);
+    const candidates = items.filter(i => i.statut === "todo");
+
+    if (candidates.length === 0) {
+      alert("Toutes les salles sont déjà dans vos favoris ou déjà faites !");
+      return;
+    }
+
+    if (liked.length === 0) {
+      const shuffled = [...candidates].sort(() => 0.5 - Math.random()).slice(0, 20);
+      recommendedIds = new Set(shuffled.map(i => i.id));
+      currentTab = "todo";
+      updateTabsUI();
+      render();
+      return;
+    }
+
+    const themeWeights = {};
+    const zoneWeights = {};
+    const diffWeights = {};
+
+    liked.forEach(item => {
+      const weight = Number(item.note) === 5 ? 3 : 2;
+      themeWeights[item.theme] = (themeWeights[item.theme] || 0) + weight;
+      zoneWeights[item.zone] = (zoneWeights[item.zone] || 0) + weight;
+      diffWeights[item.difficulte] = (diffWeights[item.difficulte] || 0) + weight;
+    });
+
+    const scored = candidates.map(item => {
+      let score = Math.random() * 1.5;
+      score += (themeWeights[item.theme] || 0) * 3;
+      score += (zoneWeights[item.zone] || 0) * 1.5;
+      score += (diffWeights[item.difficulte] || 0) * 1;
+      return { item, score };
+    });
+
+    scored.sort((a, b) => b.score - a.score);
+    const top20 = scored.slice(0, 20).map(s => s.item.id);
+    recommendedIds = new Set(top20);
+    currentTab = "todo";
+    updateTabsUI();
+    render();
+  }
+
+  function render() {
+    const grid = document.getElementById("cardsGrid");
+    grid.innerHTML = "";
+
+    const search = document.getElementById("searchInput").value.toLowerCase().trim();
+    const zoneFilter = document.getElementById("filterZone").value;
+    const themeFilter = document.getElementById("filterTheme").value;
+    const diffFilter = document.getElementById("filterDiff").value;
+
+    document.getElementById("count-todo").textContent = items.filter(i => i.statut === "todo").length;
+    document.getElementById("count-fav").textContent = items.filter(i => i.statut === "fav").length;
+    document.getElementById("count-done").textContent = items.filter(i => i.statut === "done").length;
+
+    const filtered = items.filter(item => {
+      if (item.statut !== currentTab) return false;
+      if (recommendedIds && currentTab === "todo" && !recommendedIds.has(item.id)) return false;
+      if (zoneFilter && item.zone !== zoneFilter) return false;
+      if (themeFilter && item.theme !== themeFilter) return false;
+      if (diffFilter && item.difficulte !== diffFilter) return false;
+      if (search) {
+        const hay = `${item.titre} ${item.enseigne} ${item.lieu} ${item.theme}`.toLowerCase();
+        if (!hay.includes(search)) return false;
+      }
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = "Aucune salle trouvée pour ces critères.";
+      grid.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const top = document.createElement("div");
+      const topRow = document.createElement("div");
+      topRow.className = "card-top";
+
+      const enseigne = document.createElement("span");
+      enseigne.className = "enseigne";
+      enseigne.textContent = item.enseigne;
+
+      const lieu = document.createElement("span");
+      lieu.className = "lieu-badge";
+      lieu.textContent = "📍 " + item.lieu;
+
+      topRow.appendChild(enseigne);
+      topRow.appendChild(lieu);
+
+      const titre = document.createElement("div");
+      titre.className = "titre";
+      titre.textContent = item.titre;
+
+      top.appendChild(topRow);
+      top.appendChild(titre);
+
+      const syn = document.createElement("p");
+      syn.className = "synopsys";
+      syn.textContent = item.synopsys;
+
+      const tags = document.createElement("div");
+      tags.className = "tags";
+
+      const tTheme = document.createElement("span");
+      tTheme.className = "tag";
+      tTheme.textContent = "🎭 " + item.theme;
+
+      const tDiff = document.createElement("span");
+      tDiff.className = "tag diff";
+      tDiff.textContent = `⚙️ ${item.difficulte} (${item.tauxReussite})`;
+
+      const tJoueurs = document.createElement("span");
+      tJoueurs.className = "tag";
+      tJoueurs.textContent = `👥 ${item.joueurs} • ⏱️ ${item.duree}`;
+
+      tags.appendChild(tTheme);
+      tags.appendChild(tDiff);
+      tags.appendChild(tJoueurs);
+
+      const starsDiv = document.createElement("div");
+      starsDiv.className = "stars";
+      for (let s = 1; s <= 5; s++) {
+        const star = document.createElement("span");
+        star.className = "star" + (s <= Number(item.note) ? " filled" : "");
+        star.textContent = "★";
+        star.title = `Noter ${s}/5`;
+        star.addEventListener("click", () => {
+          item.note = (Number(item.note) === s) ? 0 : s;
+          saveLocal();
+          syncItemToSheets(item);
+          render();
+        });
+        starsDiv.appendChild(star);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "card-actions";
+
+      const statuses = [
+        { key: "todo", label: "📋 À faire", activeClass: "active-todo" },
+        { key: "fav", label: "❤️ Coup de cœur", activeClass: "active-fav" },
+        { key: "done", label: "✅ Déjà fait", activeClass: "active-done" }
+      ];
+
+      statuses.forEach(st => {
+        const btn = document.createElement("button");
+        btn.className = "status-btn" + (item.statut === st.key ? " " + st.activeClass : "");
+        btn.textContent = st.label;
+        btn.addEventListener("click", () => {
+          item.statut = st.key;
+          saveLocal();
+          syncItemToSheets(item);
+          render();
+        });
+        actions.appendChild(btn);
+      });
+
+      card.appendChild(top);
+      card.appendChild(syn);
+      card.appendChild(tags);
+      card.appendChild(starsDiv);
+      card.appendChild(actions);
+
+      grid.appendChild(card);
+    });
+  }
+
+  function updateTabsUI() {
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.tab === currentTab);
+    });
+  }
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      currentTab = btn.dataset.tab;
+      updateTabsUI();
+      render();
+    });
+  });
+
+  ["searchInput", "filterZone", "filterTheme", "filterDiff"].forEach(id => {
+    document.getElementById(id).addEventListener("input", render);
+  });
+
+  document.getElementById("btnRelaunch").addEventListener("click", relaunchSimilar);
+  document.getElementById("btnShowAll").addEventListener("click", () => {
+    recommendedIds = null;
+    document.getElementById("searchInput").value = "";
+    document.getElementById("filterZone").value = "";
+    document.getElementById("filterTheme").value = "";
+    document.getElementById("filterDiff").value = "";
+    render();
+  });
+
+  init();
+</script>
+</body>
+</html>

@@ -1,290 +1,107 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mes Matrices VF & Cave</title>
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Mes Matrices" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Matrice Génératrice d'Idées - Portail</title>
   <style>
     :root {
-      --bg: #0f172a;
+      --bg: #0b1120;
       --card: #1e293b;
-      --card-hover: #273549;
-      --border: #334155;
+      --card-hover: #27354f;
       --text: #f8fafc;
       --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body {
-      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 65%);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 20px 16px 48px;
-      max-width: 960px;
-      margin: 0 auto;
-    }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 32px 16px; }
 
-    header {
-      text-align: center;
-      margin-bottom: 26px;
-      padding: 18px 12px;
-    }
-    .badge-top {
-      display: inline-block;
-      background: rgba(59, 130, 246, 0.16);
-      color: #93c5fd;
-      border: 1px solid rgba(59, 130, 246, 0.35);
-      padding: 5px 14px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      margin-bottom: 10px;
-      text-transform: uppercase;
-    }
-    h1 {
-      font-size: 1.75rem;
-      font-weight: 800;
-      letter-spacing: -0.4px;
-      margin-bottom: 6px;
-    }
-    p.subtitle {
-      color: var(--muted);
-      font-size: 0.94rem;
-    }
+    header { text-align: center; max-width: 700px; margin-bottom: 36px; }
+    h1 { font-size: 2rem; font-weight: 800; margin-bottom: 10px; background: linear-gradient(90deg, #38bdf8, #818cf8, #f59e0b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    p.subtitle { color: var(--muted); font-size: 1rem; line-height: 1.5; }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-    }
+    .portal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; width: 100%; max-width: 1000px; }
+    
+    .matrix-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; text-decoration: none; color: var(--text); display: flex; flex-direction: column; gap: 10px; transition: all 0.2s ease; position: relative; overflow: hidden; }
+    .matrix-card:hover { transform: translateY(-4px); background: var(--card-hover); border-color: var(--accent); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4); }
+    
+    .icon { font-size: 2.2rem; }
+    .title { font-size: 1.2rem; font-weight: 700; }
+    .desc { font-size: 0.88rem; color: var(--muted); line-height: 1.4; }
+    .badge-new { position: absolute; top: 14px; right: 14px; background: #f59e0b; color: #0f172a; font-size: 0.7rem; font-weight: 800; padding: 3px 8px; border-radius: 20px; text-transform: uppercase; }
 
-    .card {
-      text-decoration: none;
-      color: var(--text);
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px 16px;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
-      position: relative;
-      overflow: hidden;
-    }
-    .card:hover {
-      transform: translateY(-3px);
-      background: var(--card-hover);
-      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.38);
-    }
-    .card:active {
-      transform: scale(0.98);
-    }
-
-    .icon-wrap {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.6rem;
-    }
-
-    .card-title {
-      font-size: 1.12rem;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-    .card-desc {
-      font-size: 0.82rem;
-      color: var(--muted);
-      line-height: 1.35;
-    }
-
-    .card-footer {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-top: 10px;
-      border-top: 1px solid rgba(51, 65, 85, 0.7);
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
-
-    /* Couleurs thématiques */
-    .c-animes:hover { border-color: #f97316; }
-    .c-animes .icon-wrap { background: rgba(249, 115, 22, 0.18); }
-    .c-animes .card-footer { color: #fb923c; }
-
-    .c-webtoons:hover { border-color: #10b981; }
-    .c-webtoons .icon-wrap { background: rgba(16, 185, 129, 0.18); }
-    .c-webtoons .card-footer { color: #34d399; }
-
-    .c-films:hover { border-color: #3b82f6; }
-    .c-films .icon-wrap { background: rgba(59, 130, 246, 0.18); }
-    .c-films .card-footer { color: #60a5fa; }
-
-    .c-series:hover { border-color: #ec4899; }
-    .c-series .icon-wrap { background: rgba(236, 72, 153, 0.18); }
-    .c-series .card-footer { color: #f472b6; }
-
-    .c-livres:hover { border-color: #f59e0b; }
-    .c-livres .icon-wrap { background: rgba(245, 158, 11, 0.18); }
-    .c-livres .card-footer { color: #fbbf24; }
-
-    .c-jeux:hover { border-color: #8b5cf6; }
-    .c-jeux .icon-wrap { background: rgba(139, 92, 246, 0.18); }
-    .c-jeux .card-footer { color: #a78bfa; }
-
-    .c-vins:hover { border-color: #e11d48; }
-    .c-vins .icon-wrap { background: rgba(225, 29, 72, 0.18); }
-    .c-vins .card-footer { color: #fb7185; }
-
-    .c-societe:hover { border-color: #14b8a6; }
-    .c-societe .icon-wrap { background: rgba(20, 184, 166, 0.18); }
-    .c-societe .card-footer { color: #2dd4bf; }
-
-    footer {
-      text-align: center;
-      margin-top: 30px;
-      color: var(--muted);
-      font-size: 0.78rem;
-    }
+    footer { margin-top: 48px; color: var(--muted); font-size: 0.82rem; text-align: center; }
   </style>
 </head>
 <body>
 
-<header>
-  <span class="badge-top">Synchronisation Google Sheets en direct</span>
-  <h1>✨ Mes Matrices & Découvertes</h1>
-  <p class="subtitle">Sélectionnez un univers pour consulter vos listes, noter vos coups de cœur et relancer des suggestions</p>
-</header>
+  <header>
+    <h1>🎲 Matrice Génératrice d'Idées</h1>
+    <p class="subtitle">Sélectionnez un univers pour explorer vos listes, noter vos coups de cœur et générer 20 recommandations personnalisées.</p>
+  </header>
 
-<main class="grid">
-  <a href="animes.html" class="card c-animes">
-    <div>
-      <div class="icon-wrap">🎬</div>
-      <div style="margin-top:12px;">
-        <div class="card-title">Animés VF</div>
-        <div class="card-desc">Crunchyroll, ADN, Netflix, Prime Video, Disney+ & similaires</div>
-      </div>
-    </div>
-    <div class="card-footer">
-      <span>Ouvrir la matrice</span>
-      <span>→</span>
-    </div>
-  </a>
+  <main class="portal-grid">
+    <a href="animes.html" class="matrix-card">
+      <div class="icon">🎌</div>
+      <div class="title">Animés VF</div>
+      <div class="desc">Séries d'animation japonaises doublées en français, shōnen, seinen et pépites.</div>
+    </a>
 
-  <a href="webtoons.html" class="card c-webtoons">
-    <div>
-      <div class="icon-wrap">📱</div>
-      <div style="margin-top:12px;">
-        <div class="card-title">Webtoons VF</div>
-        <div class="card-desc">WEBTOON, Delitoon, Piccoma, Tappytoon, Tapas & Manhwas</div>
-      </div>
-    </div>
-    <div class="card-footer">
-      <span>Ouvrir la matrice</span>
-      <span>→</span>
-    </div>
-  </a>
+    <a href="webtoons.html" class="matrix-card">
+      <div class="icon">📱</div>
+      <div class="title">Webtoons VF</div>
+      <div class="desc">Manhwas et bandes dessinées verticales en français : action, fantasy, romance.</div>
+    </a>
 
-  <a href="films.html" class="card c-films">
-    <div>
-      <div class="icon-wrap">🎥</div>
-      <div style="margin-top:12px;">
-        <div class="card-title">Films VF</div>
-        <div class="card-desc">Netflix, Prime Video, Disney+, Canal+, Max & Cinéma</div>
-      </div>
-    </div>
-    <div class="card-footer">
-      <span>Ouvrir la matrice</span>
-      <span>→</span>
-    </div>
-  </a>
+    <a href="films.html" class="matrix-card">
+      <div class="icon">🎬</div>
+      <div class="title">Films VF</div>
+      <div class="desc">Longs-métrages cultes, blockbusters, thrillers et cinéma international en VF.</div>
+    </a>
 
-  <a href="series.html" class="card c-series">
-    <div>
-      <div class="icon-wrap">📺</div>
-      <div style="margin-top:12px;">
-        <div class="card-title">Séries & K-Dramas</div>
-        <div class="card-desc">Séries internationales, K-Dramas VF, Viki & plateformes</div>
-      </div>
-    </div>
-    <div class="card-footer">
-      <span>Ouvrir la matrice</span>
-      <span>→</span>
-    </div>
-  </a>
+    <a href="series.html" class="matrix-card">
+      <div class="icon">📺</div>
+      <div class="title">Séries & K-Dramas VF</div>
+      <div class="desc">Séries occidentales et dramas coréens disponibles en version française.</div>
+    </a>
 
-  <a href="livres.html" class="card c-livres">
-    <div>
-      <div class="icon-wrap">📚</div>
-      <div style="margin-top:12px;">
-        <div class="card-title">Livres & Romans</div>
-        <div class="card-desc">Sci-Fi, Fantasy, Thrillers, Classiques & formats Papier/Ebook</div>
-      </div>
-    </div>
-    <div class="card-footer">
-      <span>Ouvrir la matrice</span>
-      <span>→</span>
-    </div>
-  </a>
+    <a href="livres.html" class="matrix-card">
+      <div class="icon">📚</div>
+      <div class="title">Livres & Romans VF</div>
+      <div class="desc">Romans, thrillers, science-fiction, fantasy et essais incontournables.</div>
+    </a>
 
-  <a href="jeux.html" class="card c-jeux">
-    <div>
-      <div class="icon-wrap">💻</div>
-      <div style="margin-top:12px;">
-        <div class="card-title">Jeux PC VF</div>
-        <div class="card-desc">Steam, GOG, Epic Games, PC Game Pass & recommandations</div>
-      </div>
-    </div>
-    <div class="card-footer">
-      <span>Ouvrir la matrice</span>
-      <span>→</span>
-    </div>
-  </a>
+    <a href="jeux.html" class="matrix-card">
+      <div class="icon">🎮</div>
+      <div class="title">Jeux PC VF</div>
+      <div class="desc">Jeux vidéo PC solos et coopératifs avec doublage ou interface française.</div>
+    </a>
 
-  <a href="vins.html" class="card c-vins">
-    <div>
-      <div class="icon-wrap">🍷</div>
-      <div style="margin-top:12px;">
-        <div class="card-title">Vins & Cave</div>
-        <div class="card-desc">Appellations, régions, cépages, accords mets-vins & notes</div>
-      </div>
-    </div>
-    <div class="card-footer">
-      <span>Ouvrir la cave</span>
-      <span>→</span>
-    </div>
-  </a>
+    <a href="vins.html" class="matrix-card">
+      <div class="icon">🍷</div>
+      <div class="title">Vins & Cave</div>
+      <div class="desc">Appellations, cépages, accords mets-vins et gestion de vos bouteilles favorites.</div>
+    </a>
 
-  <a href="societe.html" class="card c-societe">
-    <div>
-      <div class="icon-wrap">🎲</div>
-      <div style="margin-top:12px;">
-        <div class="card-title">Jeux de Société</div>
-        <div class="card-desc">Duel, Familial, Stratégie, Coopération & ludothèque VF</div>
-      </div>
-    </div>
-    <div class="card-footer">
-      <span>Ouvrir la ludothèque</span>
-      <span>→</span>
-    </div>
-  </a>
-</main>
+    <a href="societe.html" class="matrix-card">
+      <div class="icon">♟️</div>
+      <div class="title">Jeux de Société</div>
+      <div class="desc">Jeux d'ambiance, stratégie, coopération et soirées entre amis ou en famille.</div>
+    </a>
 
-<footer>
-  Portail personnel PWA • Synchronisé en continu sur PC et Mobile
-</footer>
+    <a href="escapegames.html" class="matrix-card">
+      <span class="badge-new">Nouveau</span>
+      <div class="icon">🔐</div>
+      <div class="title">Escape Games IDF</div>
+      <div class="desc">Meilleures salles à Paris et en Île-de-France : enseignes, thèmes, difficulté et taux de réussite.</div>
+    </a>
+  </main>
+
+  <footer>
+    Synchronisé avec Google Sheets • Propulsé par GitHub Pages
+  </footer>
 
 </body>
 </html>
